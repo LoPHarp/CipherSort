@@ -1,0 +1,33 @@
+cmake_minimum_required(VERSION 3.21)
+project(CipherSort VERSION 3.0.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_AUTOMOC ON)
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE Release CACHE STRING "" FORCE)
+endif()
+
+option(CIPHERSORT_BUILD_APP "Build the desktop app" ON)
+option(CIPHERSORT_BUILD_TESTS "Build the tests" ON)
+
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Concurrent)
+qt_standard_project_setup(REQUIRES 6.5)
+include(cmake/Sodium.cmake)
+
+if(MSVC)
+    add_compile_options(/W4 /utf-8)
+else()
+    add_compile_options(-Wall -Wextra -Wshadow)
+endif()
+
+add_subdirectory(src/core)
+add_subdirectory(src/cli)
+if(CIPHERSORT_BUILD_APP)
+    add_subdirectory(src/app)
+endif()
+if(CIPHERSORT_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()

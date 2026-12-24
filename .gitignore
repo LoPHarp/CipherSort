@@ -400,3 +400,10 @@ ui_*.h
 moc_*.cpp
 *.qrc.cpp
 
+
+# CipherSort 3
+build*/
+!cmake/
+*.csort
+!tests/data/*.csort
+CMakeLists.txt.user

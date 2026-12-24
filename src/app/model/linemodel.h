@@ -18,12 +18,13 @@ class LineModel : public QAbstractListModel
     Q_PROPERTY(int count READ count NOTIFY countChanged)
     Q_PROPERTY(int selectedCount READ selectedCount NOTIFY selectionChanged)
     Q_PROPERTY(bool cipher READ isCipher NOTIFY cipherChanged)
+    Q_PROPERTY(int bytesPerRow READ bytesPerRow WRITE setBytesPerRow NOTIFY bytesPerRowChanged)
     Q_PROPERTY(bool filtered READ isFiltered NOTIFY countChanged)
 public:
     enum Role { TextRole = Qt::UserRole + 1, LineRole, SelectedRole, KindRole, MarksRole, FromRole, GroupRole };
+    Q_ENUM(Role)
     enum Kind { Plain, Header, Hidden, HasLink, Bytes };
     Q_ENUM(Kind)
-    static constexpr int BytesPerRow = 32;
 
     explicit LineModel(QObject *parent = nullptr);
 
@@ -35,6 +36,8 @@ public:
     int selectedCount() const { return m_selectedCount; }
     bool isCipher() const { return m_isCipher; }
     bool isFiltered() const { return m_isFiltered; }
+    int bytesPerRow() const { return m_bytesPerRow; }
+    void setBytesPerRow(int bytes);
 
     // -- text, called by Document only
     void showLines(const QStringList &lines, const QList<int> &origin = {}, const QList<int> &groups = {});
@@ -52,6 +55,7 @@ public:
     Q_INVOKABLE int lineAt(int row) const;
     Q_INVOKABLE int rowOf(int line) const;
     Q_INVOKABLE int firstSelectedRow() const;
+    Q_INVOKABLE QStringList texts(int row, int count) const; // what these rows show now
     QList<int> selectedLines() const;
     void selectLines(const QList<int> &lines);
 
@@ -65,6 +69,7 @@ signals:
     void countChanged();
     void selectionChanged();
     void cipherChanged();
+    void bytesPerRowChanged();
     void motionStarted(); // rows know their old places, the view may animate
 
 private:
@@ -75,6 +80,7 @@ private:
 
     QStringList m_lines;
     QByteArray m_bytes;
+    int m_bytesPerRow = 16;
     bool m_isCipher = false;
     std::vector<char> m_selected;
     int m_selectedCount = 0;

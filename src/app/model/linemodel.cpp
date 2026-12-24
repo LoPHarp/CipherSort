@@ -15,7 +15,7 @@ int LineModel::rowCount(const QModelIndex &parent) const
     if (parent.isValid())
         return 0;
     if (m_isCipher)
-        return int((m_bytes.size() + BytesPerRow - 1) / BytesPerRow);
+        return int((m_bytes.size() + m_bytesPerRow - 1) / m_bytesPerRow);
     return m_isFiltered ? int(m_rows.size()) : int(m_lines.size());
 }
 
@@ -33,9 +33,9 @@ QVariant LineModel::data(const QModelIndex &index, int role) const
     if (m_isCipher) {
         switch (role) {
         case TextRole: {
-            const QByteArray hex = m_bytes.mid(qsizetype(row) * BytesPerRow, BytesPerRow).toHex().toUpper();
+            const QByteArray hex = m_bytes.mid(qsizetype(row) * m_bytesPerRow, m_bytesPerRow).toHex().toUpper();
             QString text;
-            text.reserve(BytesPerRow * 3 + 4);
+            text.reserve(m_bytesPerRow * 3 + 4);
             for (qsizetype i = 0; i < hex.size(); i += 2) {
                 if (i)
                     text += i % 16 == 0 ? QLatin1String("  ") : QLatin1String(" ");
@@ -44,7 +44,7 @@ QVariant LineModel::data(const QModelIndex &index, int role) const
             }
             return text;
         }
-        case LineRole: return row * BytesPerRow;
+        case LineRole: return row * m_bytesPerRow;
         case SelectedRole: return false;
         case KindRole: return Bytes;
         case MarksRole: return QVariantList();
@@ -114,6 +114,20 @@ void LineModel::showBytes(const QByteArray &bytes)
     emit countChanged();
     emit selectionChanged();
     emit cipherChanged();
+}
+
+void LineModel::setBytesPerRow(int bytes)
+{
+    bytes = std::clamp(bytes, 8, 64);
+    if (bytes == m_bytesPerRow)
+        return;
+    if (m_isCipher)
+        beginResetModel();
+    m_bytesPerRow = bytes;
+    if (m_isCipher)
+        endResetModel();
+    emit bytesPerRowChanged();
+    emit countChanged();
 }
 
 void LineModel::changeLine(int line, const QString &text)
@@ -253,6 +267,14 @@ int LineModel::rowOf(int line) const
         return line;
     const auto it = std::lower_bound(m_rows.cbegin(), m_rows.cend(), line);
     return it != m_rows.cend() && *it == line ? int(it - m_rows.cbegin()) : -1;
+}
+
+QStringList LineModel::texts(int row, int count) const
+{
+    QStringList result;
+    for (int r = std::max(row, 0); r < std::min(rowCount(), row + count); ++r)
+        result << data(index(r), TextRole).toString();
+    return result;
 }
 
 int LineModel::firstSelectedRow() const

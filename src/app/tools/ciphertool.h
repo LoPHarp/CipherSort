@@ -12,7 +12,8 @@ class Document;
 class CipherTool : public QObject
 {
     Q_OBJECT
-    QML_ANONYMOUS
+    QML_ELEMENT
+    QML_UNCREATABLE("Owned by the app")
     Q_PROPERTY(double entropy READ entropy NOTIFY printChanged)
     Q_PROPERTY(bool active READ isActive WRITE setActive NOTIFY activeChanged)
 public:

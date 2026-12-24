@@ -97,6 +97,11 @@ private slots:
         QVERIFY(canonicalLink("http://example.com/page?id=6") != a);
         QVERIFY(canonicalLink("http://example.com:8080/page?id=5") != a);
         QCOMPARE(withoutTracking("https://example.com/p?utm_source=x&id=5#part"), QString("https://example.com/p?id=5#part"));
+        const QString video = canonicalLink("https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+        QCOMPARE(canonicalLink("https://youtu.be/dQw4w9WgXcQ?si=abc"), video);
+        QCOMPARE(canonicalLink("https://m.youtube.com/watch?v=dQw4w9WgXcQ&feature=share&t=10"), video);
+        QVERIFY(canonicalLink("https://youtu.be/9bZkp7q19f0") != video);
+        QCOMPARE(withoutTracking("https://www.youtube.com/watch?v=dQw4w9WgXcQ&feature=share"), QString("https://www.youtube.com/watch?v=dQw4w9WgXcQ"));
         QCOMPARE(withoutTracking("https://example.com/p?utm_source=x"), QString("https://example.com/p"));
     }
 };

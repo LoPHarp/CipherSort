@@ -16,10 +16,17 @@ const QRegularExpression &linkPattern()
     return re;
 }
 
-bool isTracking(const QString &name)
+bool isYouTube(const QUrl &url)
+{
+    const QString host = url.host().toLower();
+    return host == "youtu.be" || host == "youtube.com" || host.endsWith(".youtube.com");
+}
+
+bool isTracking(const QString &name, const QUrl &url)
 {
     static const QStringList exact = {"fbclid", "gclid", "yclid", "igshid", "igsh", "mc_cid", "mc_eid", "_ga", "ref_src", "si"};
-    return name.startsWith("utm_", Qt::CaseInsensitive) || exact.contains(name.toLower());
+    return name.startsWith("utm_", Qt::CaseInsensitive) || exact.contains(name.toLower())
+        || (name == "feature" && isYouTube(url));
 }
 
 QString bareHost(const QUrl &url)
@@ -37,7 +44,7 @@ QUrl cleaned(const QString &text)
         const QUrlQuery before(url);
         QUrlQuery after;
         for (const auto &[name, value] : before.queryItems(QUrl::FullyEncoded))
-            if (!isTracking(name))
+            if (!isTracking(name, url))
                 after.addQueryItem(name, value);
         url.setQuery(after);
         if (after.isEmpty())
@@ -84,6 +91,12 @@ QString canonicalLink(const QString &text)
 {
     const QUrl url = cleaned(text);
     QString path = url.path(QUrl::FullyEncoded);
+    if (isYouTube(url)) {
+        // the short, the mobile and the full address of one video
+        const QString video = url.host().toLower() == "youtu.be" ? path.section('/', 1, 1) : QUrlQuery(url).queryItemValue("v");
+        if (!video.isEmpty())
+            return "youtube.com/watch?v=" + video;
+    }
     while (path.endsWith('/'))
         path.chop(1);
     QString result = bareHost(url);

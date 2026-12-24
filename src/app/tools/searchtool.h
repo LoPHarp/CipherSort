@@ -11,7 +11,8 @@ class Document;
 class SearchTool : public QObject
 {
     Q_OBJECT
-    QML_ANONYMOUS
+    QML_ELEMENT
+    QML_UNCREATABLE("Owned by the app")
     Q_PROPERTY(QString text READ text WRITE setText NOTIFY optionsChanged)
     Q_PROPERTY(bool matchCase READ matchCase WRITE setMatchCase NOTIFY optionsChanged)
     Q_PROPERTY(bool wholeWord READ wholeWord WRITE setWholeWord NOTIFY optionsChanged)

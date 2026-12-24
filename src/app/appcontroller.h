@@ -53,6 +53,7 @@ public:
     Q_INVOKABLE void cut();
     Q_INVOKABLE void paste(int line);
     Q_INVOKABLE void edit(const QString &name, const QString &a = {}, const QString &b = {}, bool onlySelected = false);
+    Q_INVOKABLE void lockCurrent();
     Q_INVOKABLE void lockAll();
     Q_INVOKABLE void showInFolder(const QString &path);
     Q_INVOKABLE QString toPath(const QUrl &url) const { return url.toLocalFile(); }
@@ -105,6 +106,7 @@ private:
     void remember(const QString &path);
     void updateStats();
     void checkIdle();
+    void saveAndLock(Document *document);
     void say(const char *kind, const QString &key, const QVariant &a = QVariant(), const QVariant &b = QVariant());
 
     Translator *m_t;

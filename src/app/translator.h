@@ -24,6 +24,7 @@ public:
     // {0}, {1}... are replaced; "one|few|many" forms are chosen by the first number
     Q_INVOKABLE QString t(const QString &key, const QVariant &a = QVariant(), const QVariant &b = QVariant(), const QVariant &c = QVariant()) const;
     Q_INVOKABLE QString number(double value) const;
+    Q_INVOKABLE QString decimal(double value, int digits) const;
     Q_INVOKABLE QString size(double bytes) const;
 
     static int pluralForm(const QString &language, qint64 n);

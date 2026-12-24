@@ -13,7 +13,8 @@ class Document;
 class LinkTool : public QObject
 {
     Q_OBJECT
-    QML_ANONYMOUS
+    QML_ELEMENT
+    QML_UNCREATABLE("Owned by the app")
     Q_PROPERTY(QVariantList sites READ sites NOTIFY sitesChanged)
     Q_PROPERTY(int total READ total NOTIFY sitesChanged)
     Q_PROPERTY(int selected READ selected NOTIFY selectionChanged)

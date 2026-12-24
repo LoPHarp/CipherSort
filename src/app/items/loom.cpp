@@ -2,7 +2,10 @@
 
 #include <QSGGeometryNode>
 #include <QSGVertexColorMaterial>
+#include <QRandomGenerator>
+#include <algorithm>
 #include <cmath>
+#include <numeric>
 
 namespace {
 constexpr int kSteps = 26;
@@ -61,11 +64,46 @@ void Loom::setPulse(qreal v)
     emit pulseChanged();
 }
 
-void Loom::setPalette(const QList<QColor> &colors)
+void Loom::setColors(const QList<QColor> &colors)
 {
-    m_palette = colors;
+    m_colors = colors;
     update();
-    emit paletteChanged();
+    emit colorsChanged();
+}
+
+void Loom::setTarget(const QColor &color)
+{
+    m_target = color;
+    update();
+    emit colorsChanged();
+}
+
+void Loom::setDemo(int wires)
+{
+    if (wires == m_demo)
+        return;
+    m_demo = wires;
+    shuffle();
+    emit sourceChanged();
+}
+
+void Loom::shuffle()
+{
+    auto *random = QRandomGenerator::global();
+    const int groups = std::max(1, int(m_colors.size()));
+    std::vector<int> places(static_cast<std::size_t>(m_demo));
+    std::iota(places.begin(), places.end(), 0);
+    std::shuffle(places.begin(), places.end(), *random);
+    m_strands.clear();
+    for (int i = 0; i < m_demo; ++i) {
+        SortTool::Strand s;
+        s.from = m_demo > 1 ? float(places[std::size_t(i)]) / float(m_demo - 1) : 0.5f;
+        s.to = m_demo > 1 ? float(i) / float(m_demo - 1) : 0.5f;
+        s.group = i * groups / m_demo;
+        m_strands.push_back(s);
+    }
+    update();
+    emit rewired();
 }
 
 void Loom::setHighlight(int group)
@@ -120,11 +158,11 @@ QSGNode *Loom::updatePaintNode(QSGNode *old, UpdatePaintNodeData *)
         QColor color(0x2d, 0xe2, 0xe6);
         if (wire.dropped)
             color = QColor(0xff, 0x4d, 0x6d);
-        else if (wire.group >= 0 && !m_palette.isEmpty())
-            color = m_palette[wire.group % m_palette.size()];
-        else if (m_palette.size() >= 2) {
+        else if (wire.group >= 0 && !m_colors.isEmpty())
+            color = m_colors[wire.group % m_colors.size()];
+        else if (m_colors.size() >= 2) {
             // without groups the colour tells the old place, so crossings show
-            const QColor &a = m_palette[0], &b = m_palette[1];
+            const QColor &a = m_colors[0], &b = m_colors[1];
             const float t = wire.from;
             color = QColor::fromRgbF(float(a.redF() + (b.redF() - a.redF()) * t), float(a.greenF() + (b.greenF() - a.greenF()) * t),
                                      float(a.blueF() + (b.blueF() - a.blueF()) * t));
@@ -156,8 +194,12 @@ QSGNode *Loom::updatePaintNode(QSGNode *old, UpdatePaintNodeData *)
                 boost = std::exp(-gap * gap * 900) * 0.9f;
             }
             a = std::min(1.f, a + boost * strength);
-            const auto mix = [&](float c) { return uchar(255 * std::min(1.f, c + boost * 0.55f) * a); };
-            const uchar r = mix(float(color.redF())), gr = mix(float(color.greenF())), b = mix(float(color.blueF())), al = uchar(255 * a);
+            const float turned = m_target.isValid() ? ease(std::clamp((t - 0.35f) / 0.3f, 0.f, 1.f)) : 0.f;
+            const auto mix = [&](float c, float into) {
+                return uchar(255 * std::min(1.f, c + (into - c) * turned + boost * 0.55f) * a);
+            };
+            const uchar r = mix(color.redF(), m_target.redF()), gr = mix(color.greenF(), m_target.greenF()),
+                        b = mix(color.blueF(), m_target.blueF()), al = uchar(255 * a);
 
             const int base = s * kVertices + i * kRails;
             const float off[kRails] = {-glow, -core, core, glow};

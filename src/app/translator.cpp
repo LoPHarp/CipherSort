@@ -57,6 +57,12 @@ QString Translator::number(double value) const
     return value < 0 ? QChar(0x2212) + s : s;
 }
 
+QString Translator::decimal(double value, int digits) const
+{
+    const QString s = QString::number(value, 'f', digits);
+    return m_language == "en" ? s : QString(s).replace('.', ',');
+}
+
 QString Translator::size(double bytes) const
 {
     static const char *units[] = {"unitB", "unitKB", "unitMB", "unitGB"};
@@ -65,8 +71,7 @@ QString Translator::size(double bytes) const
         bytes /= 1024;
         ++u;
     }
-    const QString n = u == 0 || bytes >= 100 ? QString::number(bytes, 'f', 0) : QString::number(bytes, 'f', 1);
-    return (m_language == "en" ? n : QString(n).replace('.', ',')) + QChar(0x00A0) + m_texts.value(units[u]);
+    return decimal(bytes, u == 0 || bytes >= 100 ? 0 : 1) + QChar(0x00A0) + m_texts.value(units[u]);
 }
 
 QString Translator::t(const QString &key, const QVariant &a, const QVariant &b, const QVariant &c) const

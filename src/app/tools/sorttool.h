@@ -14,7 +14,8 @@ class Document;
 class SortTool : public QObject
 {
     Q_OBJECT
-    QML_ANONYMOUS
+    QML_ELEMENT
+    QML_UNCREATABLE("Owned by the app")
     Q_PROPERTY(int groupBy MEMBER m_groupBy WRITE setGroupBy NOTIFY optionsChanged)
     Q_PROPERTY(int prefixLength MEMBER m_prefixLength WRITE setPrefixLength NOTIFY optionsChanged)
     Q_PROPERTY(QString separator MEMBER m_separator WRITE setSeparator NOTIFY optionsChanged)

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=CipherSort
+GenericName=List sorter and file encryption
+GenericName[ru]=Сортировка списков и шифрование файлов
+GenericName[uk]=Сортування списків і шифрування файлів
+GenericName[el]=Ταξινόμηση λιστών και κρυπτογράφηση αρχείων
+Exec=ciphersort %F
+Icon=ciphersort
+Categories=Utility;TextEditor;Security;
+MimeType=text/plain;application/x-csort;
+StartupWMClass=ciphersort

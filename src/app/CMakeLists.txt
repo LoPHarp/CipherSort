@@ -4,7 +4,7 @@ foreach(file IN LISTS QML_FILES)
     get_filename_component(name ${file} NAME)
     set_source_files_properties(${file} PROPERTIES QT_RESOURCE_ALIAS ${name})
 endforeach()
-set_source_files_properties(qml/Theme.qml qml/Tr.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(qml/Theme.qml qml/Tr.qml qml/Glyphs.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 qt_add_qml_module(ciphersort_ui
     URI CipherSort
@@ -49,6 +49,17 @@ endif()
 qt_add_executable(ciphersort WIN32 MACOSX_BUNDLE main.cpp)
 target_compile_definitions(ciphersort PRIVATE CIPHERSORT_VERSION="${PROJECT_VERSION}")
 target_link_libraries(ciphersort PRIVATE ciphersort_ui ciphersort_uiplugin)
+if(WIN32)
+    target_sources(ciphersort PRIVATE ${PROJECT_SOURCE_DIR}/packaging/ciphersort.rc)
+endif()
 
 include(GNUInstallDirs)
 install(TARGETS ciphersort RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} BUNDLE DESTINATION .)
+if(UNIX AND NOT APPLE)
+    install(FILES ${PROJECT_SOURCE_DIR}/packaging/ciphersort.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+    install(FILES ${PROJECT_SOURCE_DIR}/packaging/ciphersort-mime.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/mime/packages RENAME ciphersort.xml)
+    foreach(size 16 24 32 48 64 128 256 512)
+        install(FILES ${PROJECT_SOURCE_DIR}/assets/icons/ciphersort-${size}.png
+            DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/${size}x${size}/apps RENAME ciphersort.png)
+    endforeach()
+endif()

@@ -418,7 +418,7 @@ private slots:
 
         // every text the interface asks for exists
         QDirIterator it(QFINDTESTDATA("../src/app"), {"*.qml", "*.cpp"}, QDir::Files, QDirIterator::Subdirectories);
-        static const QRegularExpression use("(?:Tr\\.t\\(|say\\(\"\\w+\", |m_t->t\\()\"(\\w+)\"");
+        static const QRegularExpression use("(?:Tr\\.t\\(|say\\(\"\\w+\", |m_t->t\\()\"(\\w+)\"\\s*[,)]");
         int uses = 0;
         while (it.hasNext()) {
             const QString file = it.next();

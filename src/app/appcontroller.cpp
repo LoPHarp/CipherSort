@@ -76,8 +76,8 @@ Document *AppController::add()
 {
     auto *d = new Document(this);
     connect(d, &Document::failed, this, [this, d](int p) {
-        if (d == current())
-            emit problem(p);
+        setCurrentIndex(int(m_documents.indexOf(d))); // the question must be about what is on the screen
+        emit problem(p);
     });
     connect(d, &Document::saved, this, [this, d] {
         remember(d->path());
@@ -88,6 +88,7 @@ Document *AppController::add()
         say("good", "toastLocked");
     });
     connect(d, &Document::originalRemoved, this, [this] { say("info", "toastOriginalRemoved"); });
+    connect(d, &Document::originalKept, this, [this](const QString &path) { say("info", "toastOriginalKept", QFileInfo(path).fileName()); });
     connect(d, &Document::oldFormatOpened, this, [this](int leaked) { say("bad", "toastOldFormat", leaked); });
     connect(d, &Document::textChanged, this, [this, d] {
         if (d == current())
@@ -343,20 +344,37 @@ void AppController::checkIdle()
         lockAll();
 }
 
+void AppController::saveAndLock(Document *d)
+{
+    if (d->state() != Document::Unlocked || d->isBusy())
+        return;
+    if (!d->isModified()) {
+        d->lock();
+        return;
+    }
+    // unsaved work is encrypted first, then the text goes away; if saving
+    // needs an answer, nothing is locked behind the user's back later
+    auto *once = new QObject(d);
+    connect(d, &Document::saved, once, [d, once] {
+        once->deleteLater();
+        d->lock();
+    });
+    connect(d, &Document::failed, once, &QObject::deleteLater);
+    d->save();
+}
+
+void AppController::lockCurrent()
+{
+    if (Document *d = current())
+        saveAndLock(d);
+}
+
 void AppController::lockAll()
 {
     bool any = false;
     for (Document *d : std::as_const(m_documents)) {
-        if (d->state() != Document::Unlocked || d->isBusy())
-            continue;
-        any = true;
-        if (d->isModified()) {
-            // unsaved work is encrypted first, then the text goes away
-            connect(d, &Document::saved, d, &Document::lock, Qt::SingleShotConnection);
-            d->save();
-        } else {
-            d->lock();
-        }
+        any = any || d->state() == Document::Unlocked;
+        saveAndLock(d);
     }
     if (any)
         emit autoLocked();

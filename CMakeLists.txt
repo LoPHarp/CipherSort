@@ -13,6 +13,9 @@ option(CIPHERSORT_BUILD_APP "Build the desktop app" ON)
 option(CIPHERSORT_BUILD_TESTS "Build the tests" ON)
 
 find_package(Qt6 6.5 REQUIRED COMPONENTS Core Concurrent)
+if(CIPHERSORT_BUILD_APP)
+    find_package(Qt6 6.5 REQUIRED COMPONENTS Quick QuickControls2 Qml ShaderTools)
+endif()
 qt_standard_project_setup(REQUIRES 6.5)
 include(cmake/Sodium.cmake)
 

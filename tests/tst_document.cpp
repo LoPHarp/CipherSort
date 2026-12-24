@@ -1,4 +1,5 @@
 #include "model/document.h"
+#include "crypto/files.h"
 #include "tools/batch.h"
 #include "tools/browsers.h"
 #include "tools/sorttool.h"
@@ -369,11 +370,11 @@ private slots:
 
     void namesInsideFilesCannotEscape()
     {
-        QCOMPARE(safeFileName("../../etc/passwd"), QString("passwd"));
-        QCOMPARE(safeFileName("C:\\Windows\\x.txt"), QString("x.txt"));
-        QCOMPARE(safeFileName(".."), QString());
-        QCOMPARE(safeFileName(".bashrc"), QString("bashrc"));
-        QCOMPARE(safeFileName(QString::fromUtf8("список.txt")), QString::fromUtf8("список.txt"));
+        QCOMPARE(cs::safeFileName("../../etc/passwd"), QString("passwd"));
+        QCOMPARE(cs::safeFileName("C:\\Windows\\x.txt"), QString("x.txt"));
+        QCOMPARE(cs::safeFileName(".."), QString());
+        QCOMPARE(cs::safeFileName(".bashrc"), QString("bashrc"));
+        QCOMPARE(cs::safeFileName(QString::fromUtf8("список.txt")), QString::fromUtf8("список.txt"));
     }
 
     void onlyWebLinksReachTheBrowser()

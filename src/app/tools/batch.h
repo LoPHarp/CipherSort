@@ -70,8 +70,3 @@ private:
     bool m_running = false;
     std::shared_ptr<std::atomic_bool> m_cancel;
 };
-
-// "report.pdf" -> "report (2).pdf" while the name is taken
-QString freeName(const QString &path);
-// The name comes from inside a file, so it must not lead out of the folder
-QString safeFileName(const QString &name);

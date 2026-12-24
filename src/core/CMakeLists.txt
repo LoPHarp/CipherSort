@@ -1,6 +1,7 @@
 add_library(ciphersort_core STATIC
     crypto/secret.h crypto/secret.cpp
     crypto/container.h crypto/container.cpp
+    crypto/files.h crypto/files.cpp
     crypto/legacy.h crypto/legacy.cpp
     crypto/linecipher.h crypto/linecipher.cpp
     crypto/passwords.h crypto/passwords.cpp

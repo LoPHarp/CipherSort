@@ -1,35 +1,12 @@
 #include "tools/batch.h"
-#include "crypto/container.h"
+#include "crypto/files.h"
 #include "model/document.h"
 
 #include <QDirIterator>
 #include <QElapsedTimer>
 #include <QFileInfo>
 #include <QPointer>
-#include <QSaveFile>
 #include <QtConcurrent>
-
-QString freeName(const QString &path)
-{
-    if (!QFileInfo::exists(path))
-        return path;
-    const QFileInfo info(path);
-    const QString suffix = info.suffix().isEmpty() ? QString() : '.' + info.suffix();
-    for (int i = 2;; ++i) {
-        const QString next = QStringLiteral("%1/%2 (%3)%4").arg(info.absolutePath(), info.completeBaseName()).arg(i).arg(suffix);
-        if (!QFileInfo::exists(next))
-            return next;
-    }
-}
-
-QString safeFileName(const QString &name)
-{
-    QString safe = name.section('/', -1).section('\\', -1);
-    safe.removeIf([](QChar c) { return c.unicode() < 0x20 || QStringLiteral("<>:\"|?*").contains(c); });
-    while (safe.startsWith('.') || safe.startsWith(' '))
-        safe.remove(0, 1);
-    return safe.left(200);
-}
 
 Batch::Batch(QObject *parent)
     : QAbstractListModel(parent)
@@ -224,11 +201,6 @@ void Batch::start(bool encrypting, const QString &password, const QString &keyFi
                 continue;
             }
             report(path, Working, 0);
-            QFile in(path);
-            if (!in.open(QIODevice::ReadOnly)) {
-                report(path, Failed, 0, Document::CannotRead);
-                continue;
-            }
             QElapsedTimer clock;
             clock.start();
             const cs::Progress progress = [&](qint64 done, qint64 total) {
@@ -238,70 +210,13 @@ void Batch::start(bool encrypting, const QString &password, const QString &keyFi
                 }
                 return !*cancelled;
             };
-            const QFileInfo info(path);
-            // Decryption writes under a temporary name: the real one is inside
-            QSaveFile out(encrypting ? freeName(path + ".csort") : info.absolutePath() + "/." + info.completeBaseName() + ".part");
-            if (!out.open(QIODevice::WriteOnly)) {
-                report(path, Failed, 0, Document::CannotWrite);
+            const cs::FileOutcome r = encrypting ? cs::encryptFile(path, key, removeOriginals, progress)
+                                                 : cs::decryptFile(path, password, digest, &key, removeOriginals, progress);
+            if (r.error != cs::CryptoError::None) {
+                report(path, r.error == cs::CryptoError::Cancelled ? Skipped : Failed, 0, Document::problemOf(r.error));
                 continue;
             }
-            cs::CryptoError e;
-            cs::Metadata meta;
-            if (encrypting) {
-                meta.name = info.fileName();
-                meta.size = info.size();
-                meta.modifiedMs = info.lastModified().toMSecsSinceEpoch();
-                e = cs::seal(in, out, key, meta, progress);
-            } else {
-                cs::FileKey reused = key.copy();
-                e = key.isNull() ? cs::CryptoError::WrongPassword : cs::unseal(in, out, reused, &meta, progress);
-                if (e == cs::CryptoError::WrongPassword) {
-                    // another salt than the last file: derive again
-                    in.seek(0);
-                    e = cs::unseal(in, out, password, digest, &meta, &key, progress);
-                }
-            }
-            if (e != cs::CryptoError::None) {
-                out.cancelWriting();
-                report(path, e == cs::CryptoError::Cancelled ? Skipped : Failed, 0, Document::problemOf(e));
-                continue;
-            }
-            QString target = out.fileName();
-            if (!out.commit()) {
-                report(path, Failed, 0, Document::CannotWrite);
-                continue;
-            }
-            if (!encrypting) {
-                QString name = safeFileName(meta.name);
-                if (name.isEmpty())
-                    name = info.completeBaseName();
-                const QString final = freeName(info.absolutePath() + '/' + name);
-                if (!QFile::rename(target, final)) {
-                    QFile::remove(target);
-                    report(path, Failed, 0, Document::CannotWrite);
-                    continue;
-                }
-                target = final;
-                QFile times(target);
-                if (meta.modifiedMs && times.open(QIODevice::ReadWrite))
-                    times.setFileTime(QDateTime::fromMSecsSinceEpoch(meta.modifiedMs), QFileDevice::FileModificationTime);
-            }
-            in.close();
-            if (removeOriginals) {
-                bool safe = true;
-                if (encrypting) { // prove that it opens before deleting the source
-                    QFile check(target);
-                    struct Null : QIODevice {
-                        qint64 readData(char *, qint64) override { return -1; }
-                        qint64 writeData(const char *, qint64 n) override { return n; }
-                    } null;
-                    null.open(QIODevice::WriteOnly);
-                    safe = check.open(QIODevice::ReadOnly) && cs::unseal(check, null, key, nullptr) == cs::CryptoError::None;
-                }
-                if (safe)
-                    QFile::remove(path);
-            }
-            report(path, Finished, 1, 0, target);
+            report(path, Finished, 1, 0, r.target);
         }
     });
     future.then(this, [this] {

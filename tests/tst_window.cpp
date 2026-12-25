@@ -103,6 +103,26 @@ private slots:
         QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
     }
 
+    void tabsStayInSight()
+    {
+        Stage &s = *m_stage;
+        s.w->resize(980, 620);
+        for (int i = 1; i <= 7; ++i)
+            m_app->open(file(QString("a list with a long name %1.txt").arg(i), "x\n"));
+        s.wait(200);
+        const auto inSight = [&](const QString &name) {
+            QQuickItem *tab = s.words(name);
+            const double x = tab ? tab->mapToScene({0, 0}).x() : -1;
+            return x > 0 && x + tab->width() < s.w->width() - 144; // the window buttons
+        };
+        QVERIFY(inSight("a list with a long name 7.txt"));
+        m_app->setCurrentIndex(0);
+        s.wait(200);
+        QVERIFY(inSight("a list with a long name 1.txt"));
+        s.key(Qt::Key_N, Qt::ControlModifier);
+        s.wait(200);
+        QVERIFY(inSight(says("newList")));
+    }
     void editInPlace()
     {
         Stage &s = *m_stage;

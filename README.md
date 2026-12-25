@@ -1,72 +1,95 @@
-# CipherSort 🛡️🗂️
+# CipherSort
 
-CipherSort is a powerful, cross-platform desktop application built with C++ and the Qt framework. It combines advanced text sorting, file cryptography, and smart link management into a single, intuitive graphical interface.
+Puts lists in order and locks files with a password. A desktop app in C++17 and Qt 6 for Linux, Windows and macOS, with a command line twin.
 
-## Key Features
+[Русская версия](README.ru.md)
 
-* **Interactive Table Editor:** View and edit text files directly in a structured table format with automatic background saving.
-* **Advanced Sorting Engine:**
-  * **Prefix Sort:** Group lines by the first `N` characters.
-  * **Alphabetical & Hybrid:** Sort within groups or across the entire file.
-  * **Smart Deduplication:** Keep all, delete duplicates, or move them neatly to the end of the file.
-  * **Visual Formatting:** Optional visual headers and spacing for sorted groups.
-* **Cryptography (RC4 / XOR):** Encrypt and decrypt file contents with a password. Includes a secure preview sandbox.
-* **Smart Link Opener:** Select multiple table rows and open URLs simultaneously.
-  * Supports bulk opening with a safe delay to prevent UI freezing.
-  * **Incognito Mode:** Automatically detects and launches your preferred browser in private mode (Priority: Brave > Chrome > Opera > Opera GX > Edge).
-* **Session Management:** Automatically remembers and loads your last opened file and directory tree.
+![Encryption wave](docs/images/wave.webp)
 
-## 🏗️ Architecture & Data Safety (Sandbox)
+## What it does
 
-Unlike standard editors that modify files directly, CipherSort uses a multi-stage buffer system to ensure data integrity:
+**Sorts text lists and shows the result first.** Every line gets a thread from its old place to the new one, so you see what will happen before you press the button. Then the lines fly to their places. Ctrl+Z takes any step back.
 
-1. **Original File**: Stays untouched until the final "Save" command.
-2. **Backup Buffer**: Created upon opening to allow a full "Revert to Original" state.
-3. **Work Buffer**: The active layer for manual table edits.
-4. **Action Buffers (Crypto/Sort)**: Independent temporary layers for processing results.
+![Sorting preview](docs/images/sorting.webp)
 
-This architecture allows the user to perform complex operations, preview the results in the UI, and discard them instantly if the outcome is not as expected.
+* Two independent choices: how to gather lines into groups (first N characters, first letter, site of the link, column, length, identical lines) and how to order them inside a group (alphabet, number, date, length, original, random).
+* Numbers inside words are compared as numbers: `file2` stands before `file10`.
+* Copies can stay, go away, or move to the end. "The same" can mean exactly equal, equal without letter case, or the same page: `youtu.be/ID` and `youtube.com/watch?v=ID&feature=share` are one video.
+* 200 000 lines take about half a second.
 
-## 📈 Project Evolution: From CLI to GUI
+**Encrypts files of any kind.** Lists open in the editor and stay encrypted on disk. Photos, archives and documents go in batches.
 
-CipherSort underwent a complete architectural overhaul to become a modern desktop application:
+![Protection panel](docs/images/protection.webp)
 
-* **Legacy Removal**: Deleted over 1,000 lines of console-specific logic, manual navigators, and command-line parsers.
-* **Qt Integration**: Replaced manual file system iterators with `QFileSystemModel` for native OS performance.
-* **Modern C++**: Refactored the sorting and crypto engines into clean, modular features decoupled from the UI.
+* A text list can hide only some of its lines: the file stays an ordinary text file, the chosen lines turn into cipher.
+* An encrypted file can be copied as text and sent in a chat.
+* A password can be made of random words or characters. The meter counts how long guessing would take on a hundred strong video cards.
+* A key file can be the second secret, next to the password.
+* Open encrypted files lock themselves after a few idle minutes.
 
-## ⚖️ Why CipherSort?
+**Works with links.** Counts them by site, selects all lines of one site, removes tracking tags, opens the chosen ones with a pause between tabs, in a private window if you want.
 
-| Feature | Standard Notepad | CipherSort |
-| :--- | :---: | :---: |
-| **Structure** | Plain Text | Interactive Table |
-| **Sorting** | Simple A-Z | Prefix, Hybrid, & Deduplication |
-| **Privacy** | None | RC4/XOR Encryption |
-| **Link Management** | Manual copy-paste | Bulk Open with Incognito Priority |
-| **Data Safety** | Direct Overwrite | Sandbox & Preview System |
+![Links](docs/images/links.webp)
 
-## 🛠️ Technologies Used
-* **C++17**
-* **Qt Framework** (QWidgets, QFileSystemModel, QProcess)
-* **Standard Template Library (STL)**
+**And the rest:** tabs, history of steps, search and replace with regular expressions, line edits (trim, case, numbering, joining), encodings UTF-8, UTF-16 and Windows-1251, Russian, Ukrainian, English and Greek interface, a full set of keyboard shortcuts.
 
-## 🚀 How to Build
+## How files are protected
 
-1. Clone the repository:
-   ```bash
-   git clone [https://github.com/LoPHarp/CipherSort.git](https://github.com/LoPHarp/CipherSort.git)
-   ```
-2. Open the project folder in **Qt Creator**.
-3. Configure the project using your preferred compiler (e.g., MinGW or MSVC).
-4. Build and Run.
+| | |
+|---|---|
+| Password to key | Argon2id, 256 MiB of memory for every guess by default (64 MiB and 1 GiB are the other choices) |
+| Encryption | XChaCha20-Poly1305 in a stream of 64 KiB blocks |
+| Damage or tampering | found in every block, also a missing, repeated or swapped one |
+| Original name, size and date | encrypted too |
+| Code | [libsodium](https://doc.libsodium.org), no home-made cryptography |
 
-## 📸 Screenshots
+The format is described byte by byte in [docs/FORMAT.md](docs/FORMAT.md). `tests/check_format.py` is an independent reader in Python: files open without CipherSort.
 
-### Main Editor & File Navigation
-![Main Window](assets/main_view.png)
+What to keep in mind:
 
-### Secure Sandbox Preview (Sorting & Encryption)
-![Sandbox Preview](assets/preview_mode.png)
+* A forgotten password cannot be recovered. There is no back door.
+* Nobody has audited this program from outside yet.
+* "Delete the open file" removes it from the folder. On an SSD or in cloud backups, old bytes may live on. Keep secrets encrypted from the start.
+* The program wipes keys from memory when it is done with them. The interface library keeps its own copies of typed text, and those cannot be wiped for sure.
 
-## 🤝 Contributing
-Feel free to fork this repository, submit pull requests, or open issues to discuss new features or bugs.
+### Files of versions 1 and 2
+
+They open, and saving moves them to the new format. The old protection was weak: RC4 and XOR without a salt, with a known header that gave away the first characters of the password. **Please encrypt those files again with a new password.**
+
+## Build
+
+You need CMake 3.21, a C++17 compiler and Qt 6.5 or newer (Core, Concurrent, Quick, Quick Controls, Shader Tools). libsodium is taken from the system, or built from source if there is none.
+
+```bash
+git clone https://github.com/LoPHarp/CipherSort.git
+cd CipherSort
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
+In Qt Creator open `CMakeLists.txt` and press Run.
+
+## Command line
+
+```bash
+ciphersort-cli encrypt photo.jpg notes.txt       # makes photo.jpg.csort and notes.txt.csort
+ciphersort-cli decrypt photo.jpg.csort
+ciphersort-cli info photo.jpg.csort              # what is known without the password
+ciphersort-cli sort links.txt --group site --headers --duplicates remove --same link
+cat names.txt | ciphersort-cli sort > sorted.txt
+```
+
+The password is asked without showing it, or read from a file with `--password-file`.
+
+## Where things are
+
+```
+src/core    sorting, links, encryption. No interface, covered by tests
+src/app     documents, history, tools and the interface in src/app/qml
+src/cli     the command line twin
+tests       unit tests and a test that clicks and types in the real window
+tools       draws the pictures and the film above from made-up lists
+```
+
+Fonts: [Tektur](https://github.com/hyvyys/Tektur) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (OFL). Icons: [Codicons](https://github.com/microsoft/vscode-codicons) (CC BY 4.0).

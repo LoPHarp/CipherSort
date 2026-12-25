@@ -16,10 +16,18 @@ class FilmClock : public QAnimationDriver
 public:
     void step(int ms) { m_now += ms; advance(); }
     void advance() override { advanceAnimation(); }
-    qint64 elapsed() const override { return m_now; }
+    // Qt counts from the last start, and it stops the clock whenever nothing moves
+    qint64 elapsed() const override { return m_now - m_started; }
+
+protected:
+    void start() override
+    {
+        m_started = m_now;
+        QAnimationDriver::start();
+    }
 
 private:
-    qint64 m_now = 0;
+    qint64 m_now = 0, m_started = 0;
 };
 
 // Finds things on the screen by what is written on them, clicks and types

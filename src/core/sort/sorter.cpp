@@ -1,6 +1,5 @@
 #include "sort/sorter.h"
 #include "sort/keys.h"
-#include "sort/textkey.h"
 #include "text/links.h"
 
 #include <QCollator>
@@ -71,16 +70,17 @@ class Order
 public:
     Order(const std::vector<Item> &items, const SortOptions &o)
         : m_options(o)
+        , m_collator(collator(o))
     {
         const std::size_t n = items.size();
         switch (o.orderBy) {
         case OrderBy::Original:
             break;
         case OrderBy::Alphabet: {
-            const QCollator c = collator(o);
+            // comparing by QCollatorSortKey is a little faster, but Qt 6.8 orders such keys wrongly on Windows and macOS
             m_text.reserve(n);
             for (const Item &i : items)
-                m_text.push_back(textKey(c, i.text.trimmed()));
+                m_text.push_back(i.text.trimmed());
             break;
         }
         case OrderBy::Number:
@@ -122,7 +122,7 @@ public:
         const bool down = m_options.descending;
         if (!m_text.empty()) {
             std::stable_sort(rows.begin(), rows.end(), [&](int a, int b) {
-                const int c = m_text[std::size_t(a)].compare(m_text[std::size_t(b)]);
+                const int c = m_collator.compare(m_text[std::size_t(a)], m_text[std::size_t(b)]);
                 return down ? c > 0 : c < 0;
             });
         } else if (!m_value.empty()) {
@@ -141,7 +141,8 @@ public:
 private:
     static double missing() { return std::numeric_limits<double>::infinity(); }
     const SortOptions &m_options;
-    std::vector<TextKey> m_text;
+    const QCollator m_collator;
+    std::vector<QString> m_text;
     std::vector<double> m_value;
 };
 

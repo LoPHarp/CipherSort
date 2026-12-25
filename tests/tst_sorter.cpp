@@ -35,7 +35,7 @@ private slots:
         o.locale = "C";
         QCOMPARE(sortLines({"file10", "File2", "ежи", "ёж"}, o).lines, QStringList({"File2", "file10", "ёж", "ежи"}));
     }
-    // the order made from keys is the order the system itself gives, in every language of the program
+    // Qt 6.8 has keys for sorting that give another order on Windows and macOS
     void sameOrderAsTheSystem_data()
     {
         QTest::addColumn<QString>("locale");
@@ -225,6 +225,24 @@ private slots:
         t.start();
         const auto r = sortLines(in, opt(GroupBy::Prefix, OrderBy::Alphabet));
         qInfo("200000 lines, %d groups: %lld ms", int(r.groups.size()), t.elapsed());
+        QCOMPARE(r.lines.size(), in.size());
+        QVERIFY(t.elapsed() < 10000);
+    }
+    void manyLinesAreFast()
+    {
+        const QString letters = "абвгдеёжзиклмнопрстуabcdefghij -.0123456789";
+        QStringList in;
+        QRandomGenerator rng(3);
+        for (int i = 0; i < 200000; ++i) {
+            QString line = i % 2 ? "https://www.example.com/watch/" : "";
+            for (int n = rng.bounded(5, 40); n > 0; --n)
+                line += letters[rng.bounded(int(letters.size()))];
+            in << line;
+        }
+        QElapsedTimer t;
+        t.start();
+        const auto r = sortLines(in, opt(GroupBy::None, OrderBy::Alphabet));
+        qInfo("200000 long lines: %lld ms", t.elapsed());
         QCOMPARE(r.lines.size(), in.size());
         QVERIFY(t.elapsed() < 10000);
     }

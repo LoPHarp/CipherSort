@@ -1,6 +1,7 @@
 #include "sort/keys.h"
 #include "sort/sorter.h"
 
+#include <QCollator>
 #include <QElapsedTimer>
 #include <QRandomGenerator>
 #include <QtTest>
@@ -33,6 +34,36 @@ private slots:
         SortOptions o = opt(GroupBy::None, OrderBy::Alphabet);
         o.locale = "C";
         QCOMPARE(sortLines({"file10", "File2", "ежи", "ёж"}, o).lines, QStringList({"File2", "file10", "ёж", "ежи"}));
+    }
+    // the order made from keys is the order the system itself gives, in every language of the program
+    void sameOrderAsTheSystem_data()
+    {
+        QTest::addColumn<QString>("locale");
+        for (const char *name : {"ru_UA", "uk_UA", "en_US", "el_GR"})
+            QTest::newRow(name) << name;
+    }
+    void sameOrderAsTheSystem()
+    {
+        QFETCH(QString, locale);
+        const QStringList letters = {"a", "B", "z", "é", "0", "7", "10", "2", "а", "Б", "ё", "е", "ж", "ґ", "г", "і", "и", "ї", "я", "α", "Ά", "β", "ω", " ", "-", "_", "."};
+        QRandomGenerator rng(7);
+        QStringList lines;
+        for (int i = 0; i < 3000; ++i) {
+            QString word;
+            for (int n = rng.bounded(1, 7); n > 0; --n)
+                word += letters[rng.bounded(int(letters.size()))];
+            if (!word.trimmed().isEmpty())
+                lines << word.trimmed();
+        }
+        SortOptions o = opt(GroupBy::None, OrderBy::Alphabet);
+        o.locale = locale;
+        const QStringList sorted = sortLines(lines, o).lines;
+        QCOMPARE(sorted.size(), lines.size());
+        QCollator system{QLocale(locale)};
+        system.setNumericMode(true);
+        system.setCaseSensitivity(Qt::CaseInsensitive);
+        for (qsizetype i = 1; i < sorted.size(); ++i)
+            QVERIFY2(system.compare(sorted[i - 1], sorted[i]) <= 0, qPrintable(sorted[i - 1] + " | " + sorted[i]));
     }
     void descendingKeepsEqualLinesInOrder()
     {

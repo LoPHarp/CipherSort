@@ -1,5 +1,6 @@
 #include "sort/sorter.h"
 #include "sort/keys.h"
+#include "sort/textkey.h"
 #include "text/links.h"
 
 #include <QCollator>
@@ -79,7 +80,7 @@ public:
             const QCollator c = collator(o);
             m_text.reserve(n);
             for (const Item &i : items)
-                m_text.push_back(c.sortKey(i.text.trimmed()));
+                m_text.push_back(textKey(c, i.text.trimmed()));
             break;
         }
         case OrderBy::Number:
@@ -140,7 +141,7 @@ public:
 private:
     static double missing() { return std::numeric_limits<double>::infinity(); }
     const SortOptions &m_options;
-    std::vector<QCollatorSortKey> m_text;
+    std::vector<TextKey> m_text;
     std::vector<double> m_value;
 };
 

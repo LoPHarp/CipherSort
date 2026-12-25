@@ -65,13 +65,17 @@ Rectangle {
             id: tabs
             Layout.fillHeight: true
             Layout.preferredWidth: contentWidth
-            Layout.maximumWidth: bar.width - 560
+            Layout.maximumWidth: bar.width - 500
             orientation: ListView.Horizontal
             model: app.documents
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             currentIndex: app.currentIndex
-            onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
+            // a new tab gets its place only after the layout has settled
+            function follow() { Qt.callLater(positionViewAtIndex, currentIndex, ListView.Contain); }
+            onCurrentIndexChanged: follow()
+            onContentWidthChanged: follow()
+            onWidthChanged: follow()
             interactive: contentWidth > width
             delegate: Rectangle {
                 id: tab
@@ -99,7 +103,7 @@ Rectangle {
                     anchors.leftMargin: 8
                     anchors.right: shut.left
                     anchors.verticalCenter: parent.verticalCenter
-                    text: tab.modelData.title
+                    text: Tr.titleOf(tab.modelData)
                     elide: Text.ElideRight
                     font.pixelSize: 13
                     color: tab.current ? Theme.text : Theme.muted

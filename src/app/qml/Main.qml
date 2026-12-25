@@ -15,7 +15,7 @@ ApplicationWindow {
     minimumHeight: 620
     visible: true
     flags: Qt.Window | Qt.FramelessWindowHint
-    title: app.doc ? app.doc.title + " \u2013 CipherSort" : "CipherSort"
+    title: app.doc ? Tr.titleOf(app.doc) + " \u2013 CipherSort" : "CipherSort"
     color: Theme.bg
 
     // hidden tools do no work
@@ -47,7 +47,7 @@ ApplicationWindow {
             return;
         }
         app.currentIndex = index;
-        ask.ask(Tr.t("unsavedTitle"), Tr.t("unsavedText", d.title), [
+        ask.ask(Tr.t("unsavedTitle"), Tr.t("unsavedText", Tr.titleOf(d)), [
             { text: Tr.t("save"), accent: Theme.green, filled: true, run: () => {
                 if (d.path === "") {
                     saveAs();
@@ -88,7 +88,7 @@ ApplicationWindow {
                 window.saveAs();
                 return;
             case Document.ChangedOutside:
-                ask.ask(Tr.t("changedTitle"), Tr.t("changedText", d.title), [
+                ask.ask(Tr.t("changedTitle"), Tr.t("changedText", Tr.titleOf(d)), [
                     { text: Tr.t("overwrite"), accent: Theme.danger, run: () => d.save(true) },
                     { text: Tr.t("saveAs"), accent: Theme.green, filled: true, run: () => window.saveAs() },
                     { text: Tr.t("cancel") }

@@ -17,7 +17,7 @@ Rectangle {
         { name: "settings", glyph: "gear", key: "toolSettings", accent: Theme.cyan }
     ]
 
-    implicitWidth: 98
+    implicitWidth: 104
     color: Theme.panel
     Rectangle { width: 1; height: parent.height; color: Theme.border }
 

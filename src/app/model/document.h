@@ -20,6 +20,7 @@ class Document : public QObject
     QML_UNCREATABLE("Owned by the app")
     Q_PROPERTY(QString path READ path NOTIFY pathChanged)
     Q_PROPERTY(QString title READ title NOTIFY pathChanged)
+    Q_PROPERTY(int untitledNumber READ untitledNumber NOTIFY pathChanged)
     Q_PROPERTY(State state READ state NOTIFY stateChanged)
     Q_PROPERTY(bool modified READ isModified NOTIFY historyChanged)
     Q_PROPERTY(bool busy READ isBusy NOTIFY busyChanged)
@@ -91,6 +92,7 @@ public:
 
     QString path() const { return m_path; }
     QString title() const;
+    int untitledNumber() const { return m_untitled; }
     void setUntitledNumber(int n) { m_untitled = n; emit pathChanged(); }
     State state() const { return m_state; }
     bool isModified() const { return m_state != Locked && !m_history.isSaved(); }

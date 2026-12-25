@@ -98,7 +98,7 @@ Item {
                     lineHeight: 1
                     wrapMode: Text.NoWrap
                     elide: Text.ElideMiddle
-                    text: root.doc ? (root.doc.path !== "" ? root.doc.path : Tr.t("notSavedYet")) : ""
+                    text: root.doc ? (root.doc.path !== "" ? app.shortPath(root.doc.path) : Tr.t("notSavedYet")) : ""
                 }
                 IconButton { visible: !root.locked; glyph: "discard"; hint: Tr.t("undo") + "  Ctrl+Z"; enabled: root.doc !== null && root.doc.canUndo; onClicked: root.doc.undo() }
                 IconButton { visible: !root.locked; glyph: "redo"; hint: Tr.t("redo") + "  Ctrl+Y"; enabled: root.doc !== null && root.doc.canRedo; onClicked: root.doc.redo() }

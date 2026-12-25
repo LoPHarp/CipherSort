@@ -181,7 +181,7 @@ ToolPanel {
             onClicked: root.batch.cancel()
         },
         RowLayout {
-            visible: root.batch.count > 0 && !root.batch.running
+            visible: !root.batch.running && (root.batch.encryptable > 0 || root.batch.decryptable > 0)
             Layout.fillWidth: true
             Layout.topMargin: 14
             Layout.bottomMargin: 14

@@ -57,6 +57,7 @@ public:
     Q_INVOKABLE void lockAll();
     Q_INVOKABLE void showInFolder(const QString &path);
     Q_INVOKABLE QString toPath(const QUrl &url) const { return url.toLocalFile(); }
+    Q_INVOKABLE QString shortPath(const QString &path) const; // the home folder is "~"
     Q_INVOKABLE QUrl toUrl(const QString &path) const { return QUrl::fromLocalFile(path); }
     Q_INVOKABLE bool exists(const QString &path) const;
     Q_INVOKABLE void copyArmored();

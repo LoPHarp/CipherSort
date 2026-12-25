@@ -1,5 +1,7 @@
 #include "appcontroller.h"
 #include "crypto/secret.h"
+#include "film.h"
+#include "samples.h"
 #include "stage.h"
 
 #include <QFontDatabase>
@@ -9,42 +11,87 @@
 #include <QSettings>
 #include <QTemporaryDir>
 
-namespace {
-void write(const QString &path, const QString &text)
+// Rare states, to look at while working on the interface
+static void corners(Stage &s, AppController &app, Translator &t, const QString &folder, const Samples &names)
 {
-    QDir().mkpath(QFileInfo(path).absolutePath());
-    QFile f(path);
-    if (f.open(QIODevice::WriteOnly))
-        f.write(text.toUtf8());
-}
-
-// Nothing here is real
-void makeFolder(const QString &root)
-{
-    const QStringList links = {
-        "https://github.com/qt/qtbase", "https://www.youtube.com/watch?v=dQw4w9WgXcQ", "https://habr.com/ru/articles/780000/",
-        "https://en.wikipedia.org/wiki/Argon2", "https://store.steampowered.com/app/620/Portal_2/", "https://github.com/jedisct1/libsodium",
-        "https://doc.qt.io/qt-6/qtquick-index.html", "https://github.com/qt/qtbase?utm_source=chat", "https://stackoverflow.com/questions/11227809",
-        "https://www.youtube.com/watch?v=9bZkp7q19f0", "https://habr.com/ru/articles/790000/", "https://en.wikipedia.org/wiki/ChaCha20-Poly1305",
-        "https://store.steampowered.com/app/570/Dota_2/", "https://www.youtube.com/watch?v=dQw4w9WgXcQ", "https://doc.qt.io/qt-6/qabstractlistmodel.html",
-        "https://github.com/ninja-build/ninja", "https://habr.com/ru/articles/780000/#comments", "https://stackoverflow.com/questions/231767",
-        "https://en.wikipedia.org/wiki/Entropy_(information_theory)", "https://github.com/JetBrains/JetBrainsMono", "https://store.steampowered.com/app/620/Portal_2/",
-        "https://doc.qt.io/qt-6/qtqml-index.html", "https://github.com/jedisct1/libsodium/", "https://www.youtube.com/watch?v=kJQP7kiw5Fk",
-        "https://cmake.org/cmake/help/latest/", "https://habr.com/ru/articles/800000/", "https://stackoverflow.com/questions/11227809",
-        "https://en.wikipedia.org/wiki/Argon2", "https://github.com/microsoft/vscode-codicons", "https://cmake.org/cmake/help/latest/manual/cmake-qt.7.html",
-        "https://store.steampowered.com/app/400/Portal/", "https://github.com/KDE/kwin", "https://doc.qt.io/qt-6/qtquick-index.html",
-        "https://habr.com/ru/articles/790000/", "https://www.youtube.com/watch?v=9bZkp7q19f0&feature=share", "https://github.com/qt/qtdeclarative",
-        "https://en.wikipedia.org/wiki/Merge_sort", "https://stackoverflow.com/questions/3437059", "https://github.com/KDE/plasma-desktop"};
-    write(root + "/Закладки.txt", links.join('\n') + '\n');
-    write(root + "/План на неделю.txt",
-          "Понедельник: собрать стенд, проверить датчики\nВторник: созвон с Мариной в 11:30\nСреда: сдать макет сайта\nЧетверг: купить блок питания 12 В\n"
-          "Пятница: резервная копия\nСуббота: велосипед, если без дождя\nВоскресенье: ничего не планировать\n");
-    write(root + "/Расходы.csv", "2026-12-03;продукты;1 240,50\n2026-12-01;связь;300\n2026-12-14;железо;4 890\n2026-12-09;продукты;980,20\n2026-12-20;подарки;2 500\n"
-                                 "2026-12-11;транспорт;410\n2026-12-17;продукты;1 105,70\n2026-12-05;железо;760\n");
-    write(root + "/Коды/Запасные коды.txt", "Почта  8391-2210\nПочта  1120-7754\nФорум  6605-9918\nИгры   4417-3302\nИгры   9086-5521\nОблако  7743-1096\n");
-    write(root + "/Коды/Wi-Fi гостевой.txt", "Сеть: Гостевая\nПароль: made-up-example\n");
-    write(root + "/Игры.txt", "Portal 2\nHades\nStardew Valley\nCeleste\nHollow Knight\nportal 2\nFactorio\nOuter Wilds\nHades\nDisco Elysium\n");
-}
+    const auto idle = [&] { return !app.current() || !app.current()->isBusy(); };
+    const auto line = [&](int row) {
+        QQuickItem *list = s.kind("LineView");
+        const double h = list->property("rowHeight").toDouble();
+        return list->mapToScene({260, row * h + h / 2});
+    };
+    app.setLevel(0);
+    app.files()->setRoot(folder);
+    app.files()->toggle(0);
+    app.open(folder + '/' + names.codes + '/' + names.backup);
+    app.open(folder + '/' + names.week);
+    s.wait(300);
+    s.click(line(1));
+    s.click(line(3), Qt::ShiftModifier);
+    s.click(line(2), {}, Qt::RightButton);
+    s.wait(300);
+    s.shot("c1-menu");
+    s.key(Qt::Key_Escape);
+    s.wait(200);
+    s.click(t.t("toolProtect"));
+    s.wait(300);
+    app.current()->hideSelected("made-up");
+    s.until(idle);
+    s.wait(300);
+    s.settle();
+    s.shot("c2-hidden");
+    app.currentIndex();
+    s.click(s.find([](QQuickItem *i) { return i->property("glyph").toString() == "wand" && i->property("accent").isValid(); }));
+    s.wait(300);
+    s.shot("c3-generator");
+    s.key(Qt::Key_W, Qt::ControlModifier);
+    s.wait(400);
+    s.shot("c4-unsaved");
+    s.key(Qt::Key_Escape);
+    s.wait(300);
+    app.batch()->addUrls({QUrl::fromLocalFile(folder + '/' + names.spending), QUrl::fromLocalFile(folder + '/' + names.games), QUrl::fromLocalFile(folder + '/' + names.bookmarks)});
+    app.batch()->encrypt("made-up", {}, 0, false);
+    s.click(t.t("toolBatch"));
+    s.until([&] { return !app.batch()->isRunning(); });
+    s.wait(400);
+    s.shot("c5-batch");
+    app.newDocument();
+    s.wait(300);
+    s.shot("c6-empty");
+    app.open(folder + '/' + names.spending);
+    s.click(t.t("toolSort"));
+    app.sorting()->setGroupBy(4);
+    app.sorting()->setColumn(2);
+    app.sorting()->setHeaders(true);
+    s.settle();
+    s.wait(1000);
+    s.w->resize(980, 620);
+    s.wait(300);
+    s.shot("c7-small");
+    s.w->resize(1920, 1080);
+    s.wait(300);
+    s.shot("c8-large");
+    s.w->resize(1440, 880);
+    QFile old(folder + "/v2.bin");
+    if (old.open(QIODevice::WriteOnly)) {
+        QFile sample(QStringLiteral(SAMPLES "/v2-rc4.bin"));
+        if (sample.open(QIODevice::ReadOnly))
+            old.write(sample.readAll());
+        old.close();
+        app.open(old.fileName());
+        s.wait(400);
+        s.shot("c9-old");
+    }
+    for (const char *code : {"en", "uk", "el"}) {
+        t.setLanguage(code);
+        s.click(t.t("toolProtect"));
+        app.setCurrentIndex(1);
+        s.wait(500);
+        s.shot(QString("d-%1-protect").arg(code));
+        s.click(t.t("toolSort"));
+        s.wait(300);
+        s.shot(QString("d-%1-sort").arg(code));
+    }
 }
 
 int main(int argc, char *argv[])
@@ -64,11 +111,14 @@ int main(int argc, char *argv[])
 
     const QString out = argc > 1 ? argv[1] : ".";
     QDir().mkpath(out);
-    const QString folder = home.path() + "/Списки";
-    makeFolder(folder);
+    qputenv("HOME", home.path().toUtf8()); // so that the pictures say ~
+    const QString language = argc > 2 ? argv[2] : "en";
+    const Samples names(language);
+    const QString folder = home.path() + '/' + names.folder;
+    names.write(folder);
 
     Translator t;
-    t.setLanguage(argc > 2 ? argv[2] : "en");
+    t.setLanguage(language);
     AppController controller(&t);
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty("app", &controller);
@@ -86,10 +136,22 @@ int main(int argc, char *argv[])
     const auto tr = [&](const char *key) { return t.t(key); };
     const auto idle = [&] { return !controller.current() || !controller.current()->isBusy(); };
 
+    const QString scene = argc > 3 ? argv[3] : "readme";
+    if (scene == "corners") {
+        corners(s, controller, t, folder, names);
+        return 0;
+    }
+    if (scene == "film") {
+        window->resize(1440, 756); // with the words under it 1920x1080 at a scale of 4/3
+        if (argc > 4)
+            s.fps = QByteArray(argv[4]).toInt();
+        return film(s, controller, t, language, folder, names);
+    }
+
     s.wait(2500);
     s.shot("0-start");
     controller.files()->setRoot(folder);
-    controller.open(folder + "/Закладки.txt");
+    controller.open(folder + '/' + names.bookmarks);
     s.wait(900);
     s.shot("1-list");
     s.click(tr("presetSites"));
@@ -103,9 +165,9 @@ int main(int argc, char *argv[])
     s.click(tr("toolProtect"));
     s.wait(700);
     s.click(s.words(tr("password")) ? s.kind("SecretField") : nullptr);
-    s.type("orbit-velvet-canyon-88");
+    s.type("orbit-velvet-canyon-mango-88");
     s.key(Qt::Key_Return);
-    s.type("orbit-velvet-canyon-88");
+    s.type("orbit-velvet-canyon-mango-88");
     s.wait(400);
     s.shot("5-protect");
     s.click(tr("encrypt"));
@@ -114,7 +176,7 @@ int main(int argc, char *argv[])
     s.shot("6-wave");
     s.wait(2500);
     s.shot("7-locked");
-    s.type("orbit-velvet-canyon-88");
+    s.type("orbit-velvet-canyon-mango-88");
     s.key(Qt::Key_Return);
     s.until(idle);
     s.wait(400);
@@ -131,7 +193,7 @@ int main(int argc, char *argv[])
     s.wait(400);
     s.shot("12-history");
     s.click(tr("toolBatch"));
-    controller.batch()->addUrls({QUrl::fromLocalFile(folder + "/Расходы.csv"), QUrl::fromLocalFile(folder + "/Игры.txt"), QUrl::fromLocalFile(folder + "/Коды/Запасные коды.txt")});
+    controller.batch()->addUrls({QUrl::fromLocalFile(folder + '/' + names.spending), QUrl::fromLocalFile(folder + '/' + names.games), QUrl::fromLocalFile(folder + '/' + names.codes + '/' + names.backup)});
     s.wait(500);
     s.shot("13-batch");
     s.click(tr("toolSettings"));

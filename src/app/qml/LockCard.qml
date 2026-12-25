@@ -75,7 +75,7 @@ Rectangle {
                 }
                 Hint {
                     Layout.fillWidth: true
-                    text: card.doc ? card.doc.title : ""
+                    text: Tr.titleOf(card.doc)
                     elide: Text.ElideMiddle
                     wrapMode: Text.NoWrap
                 }

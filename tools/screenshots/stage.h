@@ -36,8 +36,10 @@ public:
     QString out;
     FilmClock clock;
     int fps = 30;
+    qint64 frames = 0;
     std::function<void(const QImage &)> film;
     QPointF mouse{400, 400};
+    double press = 0; // fades after a click
 
     static bool shown(QQuickItem *i)
     {
@@ -72,7 +74,9 @@ public:
 
     void frame()
     {
-        clock.step(1000 / fps);
+        ++frames;
+        clock.step(int(frames * 1000 / fps - (frames - 1) * 1000 / fps));
+        press = std::max(0.0, press - 2.6 / fps);
         QCoreApplication::processEvents(QEventLoop::AllEvents, 5);
         QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
         if (film)
@@ -98,10 +102,14 @@ public:
     {
         QElapsedTimer t;
         t.start();
-        while (!ready() && t.elapsed() < limit) {
+        const auto was = film;
+        for (int n = 0; !ready() && t.elapsed() < limit; ++n) {
+            if (n > fps * 7 / 10)
+                film = nullptr; // nobody wants to watch the waiting
             frame();
             QThread::msleep(5);
         }
+        film = was;
     }
     void moveTo(const QPointF &to, int ms = 450)
     {
@@ -117,10 +125,32 @@ public:
     void click(const QPointF &at, Qt::KeyboardModifiers mods = {}, Qt::MouseButton button = Qt::LeftButton)
     {
         moveTo(at);
+        press = 1;
         QTest::mouseClick(w, button, mods, at.toPoint());
         frame();
     }
-    void click(QQuickItem *i) { click(centre(i)); }
+    // rolls the panel until the item is in sight
+    void reveal(QQuickItem *i)
+    {
+        QQuickItem *panel = i ? i->parentItem() : nullptr;
+        while (panel && !panel->inherits("QQuickFlickable"))
+            panel = panel->parentItem();
+        if (!panel)
+            return;
+        const double top = i->mapToItem(panel, {0, 0}).y(), low = top + i->height() + 14 - panel->height();
+        const double way = low > 0 ? low : std::min(0.0, top - 14), from = panel->property("contentY").toDouble();
+        const int n = way == 0 ? 0 : film ? fps * 4 / 10 : 1;
+        for (int k = 1; k <= n; ++k) {
+            const double t = double(k) / n;
+            panel->setProperty("contentY", from + way * t * t * (3 - 2 * t));
+            frame();
+        }
+    }
+    void click(QQuickItem *i)
+    {
+        reveal(i);
+        click(centre(i));
+    }
     void click(const QString &text) { click(words(text)); }
     void type(const QString &text, int ms = 45)
     {

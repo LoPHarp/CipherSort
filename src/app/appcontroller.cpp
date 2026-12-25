@@ -241,6 +241,12 @@ bool AppController::exists(const QString &path) const
     return QFileInfo::exists(path);
 }
 
+QString AppController::shortPath(const QString &path) const
+{
+    const QString home = QDir::homePath();
+    return path.startsWith(home + '/') ? '~' + path.mid(home.size()) : path;
+}
+
 void AppController::showInFolder(const QString &path)
 {
     QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(path).absolutePath()));

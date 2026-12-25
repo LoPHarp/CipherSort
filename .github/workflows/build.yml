@@ -23,7 +23,7 @@ jobs:
         include:
           - { name: linux, os: ubuntu-24.04 }
           - { name: windows, os: windows-2022 }
-          - { name: macos, os: macos-14 }
+          - { name: macos, os: macos-latest }
     env:
       QT_QPA_PLATFORM: offscreen
     steps:
@@ -49,24 +49,20 @@ jobs:
         run: brew install ninja
 
       - name: Configure
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCIPHERSORT_PORTABLE=ON
 
       - name: Build
-        run: cmake --build build
+        run: cmake --build build -- -k 0
 
       - name: Test
         run: ctest --test-dir build --output-on-failure
 
-      - name: Collect the Windows program
-        if: runner.os == 'Windows'
-        run: |
-          cmake --install build --prefix dist
-          windeployqt --release --qmldir src/app/qml dist/bin/ciphersort.exe
+      - name: Collect the program with Qt inside
+        run: cmake --install build --prefix dist
 
-      - name: Keep the Windows program
-        if: runner.os == 'Windows'
+      - name: Keep the program
         uses: actions/upload-artifact@v4
         with:
-          name: CipherSort-windows
+          name: CipherSort-${{ matrix.name }}
           path: dist
           retention-days: 30

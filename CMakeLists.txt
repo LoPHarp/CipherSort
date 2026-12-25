@@ -11,6 +11,7 @@ endif()
 
 option(CIPHERSORT_BUILD_APP "Build the desktop app" ON)
 option(CIPHERSORT_BUILD_TESTS "Build the tests" ON)
+option(CIPHERSORT_PORTABLE "Install Qt together with the program" OFF)
 option(CIPHERSORT_SCREENSHOTS "Build the program that draws the pictures for README" OFF)
 
 find_package(Qt6 6.5 REQUIRED COMPONENTS Core Concurrent)
@@ -20,6 +21,9 @@ endif()
 qt_standard_project_setup(REQUIRES 6.5)
 include(cmake/Sodium.cmake)
 
+if(WIN32)
+    add_compile_definitions(NOMINMAX WIN32_LEAN_AND_MEAN)
+endif()
 if(MSVC)
     add_compile_options(/W4 /utf-8)
 else()

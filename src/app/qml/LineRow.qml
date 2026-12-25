@@ -12,7 +12,7 @@ Item {
     required property int fromRow
     required property int group
 
-    property LineView view: ListView.view as LineView
+    property var view: ListView.view // no type here: the list and its row may not name each other
     readonly property bool bytes: kind === LineModel.Bytes
     readonly property bool hidden: kind === LineModel.Hidden
     readonly property bool cursor: view.cursor === index && view.activeFocus && !bytes

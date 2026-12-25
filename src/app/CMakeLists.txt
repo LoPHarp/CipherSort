@@ -63,3 +63,10 @@ if(UNIX AND NOT APPLE)
             DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/${size}x${size}/apps RENAME ciphersort.png)
     endforeach()
 endif()
+
+# cmake --install puts Qt next to the program, so that it runs on a computer without Qt
+if(CIPHERSORT_PORTABLE)
+    qt_generate_deploy_qml_app_script(TARGET ciphersort OUTPUT_SCRIPT deploy_script
+        NO_UNSUPPORTED_PLATFORM_ERROR)
+    install(SCRIPT ${deploy_script})
+endif()

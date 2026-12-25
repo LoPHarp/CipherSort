@@ -58,7 +58,9 @@ They open, and saving moves them to the new format. The old protection was weak:
 
 ## Build
 
-You need CMake 3.21, a C++17 compiler and Qt 6.8 or newer (Core, Concurrent, Quick, Quick Controls, Shader Tools). libsodium is taken from the system, or built from source if there is none.
+Ready programs for Linux, Windows and macOS are built after every change: open [Actions](https://github.com/LoPHarp/CipherSort/actions), pick the latest green run and download one under Artifacts (you need to be signed in to GitHub). Qt is already inside. If Windows says that MSVCP140.dll is missing, run `bin/vc_redist.x64.exe` from the same folder.
+
+To build it yourself you need CMake 3.21, a C++17 compiler and Qt 6.8 or newer (Core, Concurrent, Quick, Quick Controls, Shader Tools). libsodium is taken from the system, or built from source if there is none.
 
 ```bash
 git clone https://github.com/LoPHarp/CipherSort.git

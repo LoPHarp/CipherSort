@@ -58,6 +58,8 @@
 
 ## Сборка
 
+Готовые программы для Linux, Windows и macOS собираются после каждой правки: откройте [Actions](https://github.com/LoPHarp/CipherSort/actions), выберите последний зелёный запуск и скачайте нужную внизу, в разделе Artifacts (нужно войти в GitHub). Qt уже внутри. Если Windows пишет, что нет MSVCP140.dll, запустите `bin/vc_redist.x64.exe` из той же папки.
+
 Нужны CMake 3.21, компилятор C++17 и Qt 6.8 или новее (Core, Concurrent, Quick, Quick Controls, Shader Tools). libsodium берётся из системы, а если её нет, собирается из исходников.
 
 ```bash

@@ -42,7 +42,7 @@ jobs:
 
       - name: Tools for Linux
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y ninja-build libsodium-dev libegl1 libopengl0 libxkbcommon0
+        run: sudo apt-get update && sudo apt-get install -y ninja-build libsodium-dev libegl1 libopengl0 libxkbcommon0 xvfb libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0
 
       - name: Ninja for macOS
         if: runner.os == 'macOS'
@@ -64,6 +64,26 @@ jobs:
 
       - name: Collect the program with Qt inside
         run: cmake --install build
+
+      # the installed Qt is put away, so only the files collected next to the program can help it
+      - name: Start the collected program
+        shell: bash
+        run: |
+          mv "$QT_ROOT_DIR" "$QT_ROOT_DIR.away"
+          unset QT_QPA_PLATFORM QT_PLUGIN_PATH QML2_IMPORT_PATH QML_IMPORT_PATH LD_LIBRARY_PATH
+          printf 'b\na\n' > list.txt
+          case "$RUNNER_OS" in
+            Linux) run="xvfb-run -a dist/bin/ciphersort" ;;
+            Windows) run=dist/bin/ciphersort.exe ;;
+            macOS) run=dist/ciphersort.app/Contents/MacOS/ciphersort ;;
+          esac
+          $run list.txt > start.log 2>&1 &
+          pid=$!
+          sleep 10
+          if kill -0 $pid 2>/dev/null; then echo "it runs"; kill $pid; else echo "it closed by itself"; failed=1; fi
+          cat start.log
+          mv "$QT_ROOT_DIR.away" "$QT_ROOT_DIR"
+          exit ${failed:-0}
 
       # an artifact is a zip: it would lose the right to run and the links
       - name: Pack for Linux and macOS

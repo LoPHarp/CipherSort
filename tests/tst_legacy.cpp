@@ -60,6 +60,40 @@ private slots:
         QVERIFY(!maybeLegacy("plain text\r\n\twith tabs", "list.txt"));
         QVERIFY(!maybeLegacy(QString("обычный русский текст").toUtf8(), "list.txt"));
     }
+    void ordinaryFilesAreNotOld_data()
+    {
+        QTest::addColumn<QByteArray>("start");
+        QTest::addColumn<QString>("name");
+        QTest::newRow("jpeg") << QByteArray::fromHex("ffd8ffe000104a464946000101000001") << "photo.jpg";
+        QTest::newRow("jpeg without a name") << QByteArray::fromHex("ffd8ffe000104a464946000101000001") << "photo";
+        QTest::newRow("png") << QByteArray::fromHex("89504e470d0a1a0a0000000d49484452") << "shot";
+        QTest::newRow("mp4") << QByteArray::fromHex("000000206674797069736f6d00000200") << "clip";
+        QTest::newRow("zip") << QByteArray::fromHex("504b0304140000000800000000000000") << "a";
+        QTest::newRow("pdf") << QByteArray("%PDF-1.7\n\x01\x02\x03\x04", 13) << "a";
+        QTest::newRow("font") << QByteArray::fromHex("00010000000f00800003007047444546") << "a";
+        QTest::newRow("gzip") << QByteArray::fromHex("1f8b0800000000000003ed5d0b7c5455") << "a";
+        QTest::newRow("program") << QByteArray::fromHex("7f454c46020101000000000000000000") << "ciphersort";
+        QTest::newRow("zeros") << QByteArray(64, '\0') << "a";
+    }
+    void ordinaryFilesAreNotOld()
+    {
+        QFETCH(QByteArray, start);
+        QFETCH(QString, name);
+        QVERIFY(!maybeLegacy(start + QByteArray(64, '\x01'), name));
+    }
+    void oldFilesWithoutANameHintAreFound()
+    {
+        for (const char *path : {"data/v2-rc4.bin", "data/v2-xor.bin"}) {
+            QFile file(QFINDTESTDATA(path));
+            QVERIFY(file.open(QIODevice::ReadOnly));
+            QVERIFY(maybeLegacy(file.readAll(), "list.txt"));
+        }
+        const QByteArray text("https://example.com/a\nhttps://example.com/b\n");
+        for (const char *password : {"qwerty", "password"}) {
+            QVERIFY(maybeLegacy(writeV2Xor(text, password), "list.txt"));
+            QVERIFY(maybeLegacy(writeV1(text, password), "list"));
+        }
+    }
     void leakIsKnown()
     {
         QCOMPARE(leakedPasswordBytes(LegacyKind::V1Xor), 13);

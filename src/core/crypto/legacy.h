@@ -21,7 +21,8 @@ LegacyResult openLegacy(const QByteArray &file, const QString &password);
 // such a file, because the header was a known text mixed with the password.
 int leakedPasswordBytes(LegacyKind kind);
 
-// The old formats have no open marker, so this is a guess: not text, or the
+// The old formats have no open marker, so this is a guess: not text, a header
+// that a typed password could have made and not a known kind of file, or the
 // name the console version gave its files.
 bool maybeLegacy(const QByteArray &head, const QString &fileName);
 

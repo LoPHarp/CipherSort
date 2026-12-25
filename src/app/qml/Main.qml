@@ -83,6 +83,7 @@ ApplicationWindow {
     Connections {
         target: app
         function onToast(kind, text) { toasts.show(kind, text); }
+        function onBinaryAdded() { window.tool = "batch"; }
         function onProblem(problem) {
             const d = app.doc;
             switch (problem) {

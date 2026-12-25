@@ -120,6 +120,7 @@ void AppController::open(const QString &path)
         if (p == Document::IsBinary) {
             m_batch.addPaths({full});
             say("info", "toastBinary", QFileInfo(full).fileName());
+            emit binaryAdded();
         } else {
             say("bad", "problem" + QString::number(p));
         }
@@ -234,9 +235,11 @@ void AppController::saveSession()
 void AppController::restoreSession()
 {
     const QSettings s;
-    for (const QString &path : s.value("session/files").toStringList())
-        if (QFileInfo::exists(path))
+    for (const QString &path : s.value("session/files").toStringList()) {
+        Document probe; // a file that stopped being text is left alone, not queued again
+        if (QFileInfo::exists(path) && probe.load(path) == Document::NoProblem)
             open(path);
+    }
     const QString last = s.value("session/current").toString();
     for (int i = 0; i < m_documents.size(); ++i)
         if (m_documents[i]->path() == last)

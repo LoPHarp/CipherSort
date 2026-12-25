@@ -104,6 +104,7 @@ signals:
     void toast(const QString &kind, const QString &text); // "good", "info", "bad"
     void problem(int problem);                            // needs an answer from the user
     void autoLocked();
+    void binaryAdded(); // not text: it went to the list of many files
 
 private:
     Document *add();

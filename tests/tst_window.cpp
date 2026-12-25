@@ -304,6 +304,19 @@ private slots:
         QCOMPARE(m_app->zoom(), 1.2);
     }
 
+    // a picture is not an old encrypted file: it is offered for encryption
+    void openPicture()
+    {
+        Stage &s = *m_stage;
+        const QString path = file("photo.jpg", QByteArray::fromHex("ffd8ffe000104a46494600010100000100010000") + QByteArray(200, '\x01'));
+        const auto tabs = m_app->documentObjects().size();
+        m_app->open(path);
+        s.wait(400);
+        QCOMPARE(m_app->documentObjects().size(), tabs);
+        QCOMPARE(m_app->batch()->rowCount(), 1);
+        QCOMPARE(s.w->property("tool").toString(), QString("batch"));
+    }
+
     void findAndReplace()
     {
         Stage &s = *m_stage;

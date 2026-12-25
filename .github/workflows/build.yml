@@ -125,7 +125,11 @@ jobs:
           zip -qr "out/CipherSort-$version-windows-x64.zip" CipherSort
           if ls got/CipherSort-macos/*.tar.gz > /dev/null 2>&1; then cp got/CipherSort-macos/*.tar.gz "out/CipherSort-$version-macos-arm64.tar.gz"; fi
           if ! have=$(gh release view "v$version" --json assets --jq '.assets[].name' 2> /dev/null); then
-            gh release create "v$version" out/* --target "$GITHUB_SHA" --title "CipherSort $version" --notes-file "docs/releases/v$version.md" --latest
+            # why it failed goes to the run's summary page
+            if ! said=$(gh release create "v$version" out/* --target "$GITHUB_SHA" --title "CipherSort $version" --notes-file "docs/releases/v$version.md" --latest 2>&1); then
+              echo "::error::${said//$'\n'/ }"
+              exit 1
+            fi
             exit 0
           fi
           for file in out/*; do

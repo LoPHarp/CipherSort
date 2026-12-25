@@ -107,7 +107,10 @@ public:
 
     static QCollator collator(const SortOptions &o)
     {
-        QCollator c(o.locale.isEmpty() ? QLocale() : QLocale(o.locale));
+        QLocale locale = o.locale.isEmpty() ? QLocale() : QLocale(o.locale);
+        if (locale.language() == QLocale::C) // servers and scripts: "C" knows neither numbers nor letter case
+            locale = QLocale(QLocale::English);
+        QCollator c(locale);
         c.setNumericMode(true); // item2 before item10
         c.setCaseSensitivity(o.matchCase ? Qt::CaseSensitive : Qt::CaseInsensitive);
         return c;

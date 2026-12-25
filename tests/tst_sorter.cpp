@@ -28,6 +28,12 @@ private slots:
         QCOMPARE(sortLines({"ёлка", "Ель", "жук", "арбуз"}, opt(GroupBy::None, OrderBy::Alphabet)).lines,
                  QStringList({"арбуз", "ёлка", "Ель", "жук"}));
     }
+    void naturalWithoutASystemLanguage()
+    {
+        SortOptions o = opt(GroupBy::None, OrderBy::Alphabet);
+        o.locale = "C";
+        QCOMPARE(sortLines({"file10", "File2", "ежи", "ёж"}, o).lines, QStringList({"File2", "file10", "ёж", "ежи"}));
+    }
     void descendingKeepsEqualLinesInOrder()
     {
         SortOptions o = opt(GroupBy::None, OrderBy::Length);

@@ -50,7 +50,7 @@ jobs:
         run: brew install ninja
 
       - name: Configure
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCIPHERSORT_PORTABLE=ON -DCMAKE_INSTALL_PREFIX=dist
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCIPHERSORT_PORTABLE=ON -DCIPHERSORT_BUNDLED_SODIUM=ON -DCMAKE_INSTALL_PREFIX=dist
 
       - name: Build
         run: cmake --build build -- -k 0
@@ -89,7 +89,7 @@ jobs:
       # an artifact is a zip: it would lose the right to run and the links
       - name: Pack for Linux and macOS
         if: runner.os != 'Windows'
-        run: tar -czf dist.tar.gz dist && rm -r dist && mkdir dist && mv dist.tar.gz dist/CipherSort-${{ matrix.name }}.tar.gz
+        run: mv dist CipherSort && tar -czf CipherSort.tar.gz CipherSort && rm -r CipherSort && mkdir dist && mv CipherSort.tar.gz dist/CipherSort-${{ matrix.name }}.tar.gz
 
       - name: Keep the program
         uses: actions/upload-artifact@v4
@@ -97,3 +97,30 @@ jobs:
           name: CipherSort-${{ matrix.name }}
           path: dist
           retention-days: 30
+
+  # a version that is not on the Releases page yet gets there from main
+  release:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: got
+
+      - name: Publish the version, if it is new
+        run: |
+          version=$(sed -n 's/^project(CipherSort VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          if gh release view "v$version" > /dev/null 2>&1; then echo "v$version is out already"; exit 0; fi
+          mkdir out
+          cp got/CipherSort-linux/*.tar.gz "out/CipherSort-$version-linux-x64.tar.gz"
+          cp got/CipherSort-macos/*.tar.gz "out/CipherSort-$version-macos-arm64.tar.gz"
+          cp -r got/CipherSort-windows CipherSort
+          zip -qr "out/CipherSort-$version-windows-x64.zip" CipherSort
+          gh release create "v$version" out/* --target "$GITHUB_SHA" --title "CipherSort $version" --notes-file "docs/releases/v$version.md" --latest

@@ -1,10 +1,14 @@
-# CipherSort
+<img src="assets/icons/ciphersort-128.png" width="96" alt="CipherSort icon">
+
+# CipherSort 3
 
 Puts lists in order and locks files with a password. A desktop app in C++17 and Qt 6 for Linux, Windows and macOS, with a command line twin.
 
-[Русская версия](README.ru.md)
+**[Download version 3](https://github.com/LoPHarp/CipherSort/releases/latest)** for Linux, Windows or macOS. Qt is already inside.
 
-![Encryption wave](docs/images/wave.webp)
+[Русская версия](README.ru.md) · by [LoPHarp](https://github.com/LoPHarp)
+
+![Sorting, then encryption](docs/images/wave.webp)
 
 ## What it does
 
@@ -60,7 +64,7 @@ They open, and saving moves them to the new format. The old protection was weak:
 
 ## Build
 
-Ready programs for Linux, Windows and macOS are built after every change: open [Actions](https://github.com/LoPHarp/CipherSort/actions), pick the latest green run and download one under Artifacts (you need to be signed in to GitHub). Qt is already inside. If Windows says that MSVCP140.dll is missing, run `bin/vc_redist.x64.exe` from the same folder.
+Ready programs are on the [Releases](https://github.com/LoPHarp/CipherSort/releases) page. Unpack and start `bin/ciphersort` (`bin\ciphersort.exe` on Windows, `ciphersort.app` on macOS). If Windows says that MSVCP140.dll is missing, run `bin/vc_redist.x64.exe` from the same folder. Windows and macOS warn about programs without a paid signature: "More info, Run anyway" on Windows, "System Settings, Privacy & Security, Open Anyway" on macOS.
 
 To build it yourself you need CMake 3.21, a C++17 compiler and Qt 6.8 or newer (Core, Concurrent, Quick, Quick Controls, Shader Tools). libsodium is taken from the system, or built from source if there is none.
 
@@ -85,6 +89,14 @@ cat names.txt | ciphersort-cli sort > sorted.txt
 ```
 
 The password is asked without showing it, or read from a file with `--password-file`.
+
+## Three versions
+
+| Version | What it was |
+|---|---|
+| 1.0 | a console program ([code](https://github.com/LoPHarp/CipherSort/tree/v1.0-console-legacy)) |
+| 2.0 | the first window, Qt Widgets ([release](https://github.com/LoPHarp/CipherSort/releases/tag/v2.0.0)) |
+| 3.0 | new interface in Qt Quick, modern encryption, animations, four languages |
 
 ## Where things are
 

@@ -1,10 +1,14 @@
-# CipherSort
+<img src="assets/icons/ciphersort-128.png" width="96" alt="CipherSort icon">
+
+# CipherSort 3
 
 Наводит порядок в списках и закрывает файлы на пароль. Программа на C++17 и Qt 6 для Linux, Windows и macOS, есть и версия для терминала.
 
-[English version](README.md)
+**[Скачать версию 3](https://github.com/LoPHarp/CipherSort/releases/latest)** для Linux, Windows или macOS. Qt уже внутри.
 
-![Волна шифрования](docs/images/wave.webp)
+[English version](README.md) · автор [LoPHarp](https://github.com/LoPHarp)
+
+![Сортировка, потом шифрование](docs/images/wave.webp)
 
 ## Что умеет
 
@@ -60,9 +64,9 @@
 
 ## Сборка
 
-Готовые программы для Linux, Windows и macOS собираются после каждой правки: откройте [Actions](https://github.com/LoPHarp/CipherSort/actions), выберите последний зелёный запуск и скачайте нужную внизу, в разделе Artifacts (нужно войти в GitHub). Qt уже внутри. Если Windows пишет, что нет MSVCP140.dll, запустите `bin/vc_redist.x64.exe` из той же папки.
+Готовые программы лежат на странице [Releases](https://github.com/LoPHarp/CipherSort/releases). Распакуйте и запустите `bin/ciphersort` (на Windows `bin\ciphersort.exe`, на macOS `ciphersort.app`). Если Windows пишет, что нет MSVCP140.dll, запустите `bin/vc_redist.x64.exe` из той же папки. Windows и macOS предупреждают о программах без платной подписи: на Windows «Подробнее, Выполнить в любом случае», на macOS «Системные настройки, Конфиденциальность и безопасность, Всё равно открыть».
 
-Нужны CMake 3.21, компилятор C++17 и Qt 6.8 или новее (Core, Concurrent, Quick, Quick Controls, Shader Tools). libsodium берётся из системы, а если её нет, собирается из исходников.
+Чтобы собрать самому: нужны CMake 3.21, компилятор C++17 и Qt 6.8 или новее (Core, Concurrent, Quick, Quick Controls, Shader Tools). libsodium берётся из системы, а если её нет, собирается из исходников.
 
 ```bash
 git clone https://github.com/LoPHarp/CipherSort.git
@@ -85,6 +89,14 @@ cat names.txt | ciphersort-cli sort > sorted.txt
 ```
 
 Пароль спрашивается без показа на экране или читается из файла с `--password-file`.
+
+## Три версии
+
+| Версия | Какой она была |
+|---|---|
+| 1.0 | консольная программа ([код](https://github.com/LoPHarp/CipherSort/tree/v1.0-console-legacy)) |
+| 2.0 | первое окно на Qt Widgets ([релиз](https://github.com/LoPHarp/CipherSort/releases/tag/v2.0.0)) |
+| 3.0 | новый интерфейс на Qt Quick, современное шифрование, анимации, четыре языка |
 
 ## Что где лежит
 

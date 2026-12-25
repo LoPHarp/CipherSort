@@ -211,12 +211,18 @@ int film(Stage &s, AppController &app, const Translator &t, const QString &langu
     s.click(line(2));
     s.click(line(4), Qt::ShiftModifier);
     s.wait(500);
-    s.click(s.find([&](QQuickItem *i) { return QByteArray(i->metaObject()->className()).startsWith("SecretField") && i->mapToScene({}).y() > 420; }));
+    s.click(s.find([](QQuickItem *i) { return i->objectName() == "linePassword"; }));
     password("made-up");
     s.wait(300);
     s.click(t.t("hideLines", app.current()->model()->selectedCount()));
     s.until(idle);
     s.wait(2200);
+    s.settle(600); // the counts are made a moment later
+    if (app.property("stats").toMap().value("hidden").toInt() == 0) {
+        qWarning("The lines were not hidden");
+        camera.finish();
+        return 1;
+    }
 
     camera.say(say[10], Purple);
     s.click(t.t("toolBatch"));

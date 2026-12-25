@@ -225,6 +225,7 @@ ToolPanel {
         Hint { Layout.fillWidth: true; text: Tr.t("hideAbout") }
         SecretField {
             id: linePassword
+            objectName: "linePassword"
             Layout.fillWidth: true
             placeholderText: Tr.t("password")
         }

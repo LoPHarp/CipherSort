@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 import QtQuick
 import QtQuick.Controls.Basic
 
@@ -47,6 +48,8 @@ AbstractButton {
         width: control.width
         height: Math.min(list.contentHeight + 2, 340)
         padding: 1
+        scale: Theme.zoom
+        transformOrigin: Popup.TopLeft
         margins: 8
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
         background: Rectangle {

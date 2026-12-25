@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
@@ -69,6 +70,20 @@ Item {
         const now = view.lineModel.texts(0, Math.ceil(view.height / view.rowHeight) + 1);
         morph.play(shown, now, locking ? Theme.green : Theme.purple, locking ? Theme.purple : Theme.green);
         shown = [];
+    }
+
+    Item { // behind everything, half out of the corner
+        anchors.fill: parent
+        clip: true
+        CipherRings {
+            anchors.horizontalCenter: parent.right
+            anchors.verticalCenter: parent.bottom
+            anchors.horizontalCenterOffset: -90
+            anchors.verticalCenterOffset: -90
+            visible: app.animations
+            color: root.doc === null || root.doc.state === Document.Plain ? Theme.green : Theme.purple
+            opacity: 0.13
+        }
     }
 
     StartPage {
@@ -152,8 +167,8 @@ Item {
                 opacity: root.locked && !morph.visible ? 0.55 : 1
                 Behavior on opacity { enabled: app.animations; NumberAnimation { duration: 260 } }
                 onMenuWanted: (x, y) => {
-                    menu.x = Math.min(x, view.width - menu.width - 8);
-                    menu.y = Math.min(y, view.height - menu.height - 8);
+                    menu.x = Math.min(x, view.width - menu.width * Theme.zoom - 8);
+                    menu.y = Math.max(0, Math.min(y, view.height - menu.height * Theme.zoom - 8));
                     menu.open();
                 }
                 LineMenu {

@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 import QtQuick
 import QtQuick.Controls.Basic
 
@@ -24,6 +25,8 @@ AbstractButton {
     }
     Tip { visible: control.hovered && !popup.opened; text: control.hint }
     Popup {
+        scale: Theme.zoom
+        transformOrigin: Popup.TopLeft
         id: popup
         y: -height - 4
         x: control.width - width

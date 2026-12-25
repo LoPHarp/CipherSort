@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 pragma Singleton
 import QtQuick
 
@@ -26,6 +27,8 @@ QtObject {
     readonly property string ui: "Tektur"
     readonly property string mono: "JetBrains Mono"
     readonly property string icons: "codicon"
+
+    property real zoom: 1 // set by the window
 
     readonly property int small: 12
     readonly property int normal: 14

@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 #include "tools/ciphertool.h"
 #include "crypto/passwords.h"
 #include "model/document.h"

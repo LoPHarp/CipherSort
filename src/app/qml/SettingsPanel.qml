@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 import QtQuick
 import QtQuick.Layouts
 
@@ -29,6 +30,19 @@ ToolPanel {
         Hint { Layout.fillWidth: true; text: Tr.t("autoLockNote") }
     }
     Section {
+        title: Tr.t("zoom", Math.round(app.zoom * 100))
+        NeonSlider {
+            Layout.fillWidth: true
+            from: 0.8
+            to: 2
+            stepSize: 0.05
+            value: app.zoom
+            // on release: the slider must not move under the mouse while it is dragged
+            onPressedChanged: if (!pressed) app.zoom = value
+        }
+        Hint { Layout.fillWidth: true; text: Tr.t("zoomNote") }
+    }
+    Section {
         title: Tr.t("fontSize", app.fontSize)
         NeonSlider {
             Layout.fillWidth: true
@@ -57,7 +71,7 @@ ToolPanel {
     Section {
         title: Tr.t("keys")
         Repeater {
-            model: [["Ctrl+O", "keyOpen"], ["Ctrl+S", "keySave"], ["Ctrl+N", "keyNew"], ["Ctrl+W", "keyClose"], ["Ctrl+F", "keyFind"], ["Ctrl+H", "keyReplace"], ["Ctrl+L", "keyLock"],
+            model: [["Ctrl+O", "keyOpen"], ["Ctrl+S", "keySave"], ["Ctrl+N", "keyNew"], ["Ctrl+W", "keyClose"], ["Ctrl+F", "keyFind"], ["Ctrl+H", "keyReplace"], ["Ctrl+L", "keyLock"], ["Ctrl + \u2212 0", "keyZoom"],
                     ["Enter, F2", "keyEdit"], ["Delete", "keyDelete"], ["Alt+\u2191 \u2193", "keyMove"], ["Ctrl+Z, Ctrl+Y", "keyUndo"], ["Ctrl+1\u20267", "keyTools"]]
             RowLayout {
                 required property var modelData
@@ -74,6 +88,6 @@ ToolPanel {
         }
     }
     Section {
-        Hint { Layout.fillWidth: true; text: "CipherSort " + app.version }
+        Hint { Layout.fillWidth: true; text: "CipherSort " + app.version + " \u00b7 LoPHarp" }
     }
 }

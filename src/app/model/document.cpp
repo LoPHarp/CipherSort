@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 #include "model/document.h"
 #include "crypto/legacy.h"
 #include "crypto/linecipher.h"
@@ -444,6 +445,45 @@ void Document::protect(const QString &password, const QString &keyFile, int leve
             else if (!original.isEmpty())
                 emit originalKept(original);
         });
+}
+
+QString Document::unprotectedPath() const
+{
+    return m_path.endsWith(".csort", Qt::CaseInsensitive) && m_path.size() > 6 ? m_path.chopped(6) : m_path;
+}
+
+void Document::unprotect()
+{
+    if (m_busy || m_state != Unlocked)
+        return;
+    if (changedOutside()) {
+        emit failed(ChangedOutside);
+        return;
+    }
+    bool lossy = false;
+    QByteArray plain = cs::encodeText(m_lines, m_format, &lossy);
+    if (lossy) {
+        m_format.encoding = cs::encodings().first();
+        plain = bytes();
+    }
+    const QString encrypted = m_path, target = unprotectedPath();
+    if (!writeWhole(target, plain)) {
+        emit failed(CannotWrite);
+        return;
+    }
+    // only after the open text is safely on the disk
+    if (target != encrypted)
+        QFile::remove(encrypted);
+    m_path = target;
+    m_header = {};
+    m_key.clear();
+    m_wasEncrypted = false;
+    rememberDisk();
+    m_history.markSaved();
+    emit pathChanged();
+    emit formatChanged();
+    setState(Plain);
+    emit decrypted();
 }
 
 void Document::enterLocked(const QByteArray &cipher)

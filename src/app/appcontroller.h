@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 #pragma once
 #include "model/document.h"
 #include "model/filetree.h"
@@ -34,6 +35,7 @@ class AppController : public QObject
     Q_PROPERTY(bool animations READ animations WRITE setAnimations NOTIFY settingsChanged)
     Q_PROPERTY(int autoLock READ autoLock WRITE setAutoLock NOTIFY settingsChanged) // minutes, 0 = never
     Q_PROPERTY(int fontSize READ fontSize WRITE setFontSize NOTIFY settingsChanged)
+    Q_PROPERTY(qreal zoom READ zoom WRITE setZoom NOTIFY settingsChanged) // of the whole interface
     Q_PROPERTY(int level READ level WRITE setLevel NOTIFY settingsChanged)
     Q_PROPERTY(bool showFiles READ showFiles WRITE setShowFiles NOTIFY settingsChanged)
     Q_PROPERTY(QString version READ version CONSTANT)
@@ -84,6 +86,8 @@ public:
     void setAutoLock(int minutes);
     int fontSize() const { return m_fontSize; }
     void setFontSize(int size);
+    qreal zoom() const { return m_zoom; }
+    void setZoom(qreal zoom);
     int level() const { return m_level; }
     void setLevel(int level);
     bool showFiles() const { return m_showFiles; }
@@ -125,5 +129,6 @@ private:
     QTimer m_statsDelay, m_idleCheck;
     QElapsedTimer m_idle;
     bool m_animations = true, m_showFiles = true;
+    qreal m_zoom = 1.2;
     int m_autoLock = 5, m_fontSize = 14, m_level = 1;
 };

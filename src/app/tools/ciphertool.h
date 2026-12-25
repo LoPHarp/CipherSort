@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 #pragma once
 #include <QtQml/qqmlregistration.h>
 #include <QObject>

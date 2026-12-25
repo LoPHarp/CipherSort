@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 import QtQuick
 
 // One line of the list. Flies in from its old place after a sort.

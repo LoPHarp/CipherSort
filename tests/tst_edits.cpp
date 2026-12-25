@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 #include "text/edits.h"
 
 #include <QtTest>

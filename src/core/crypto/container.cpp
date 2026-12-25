@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 #include "crypto/container.h"
 
 #include <QJsonDocument>

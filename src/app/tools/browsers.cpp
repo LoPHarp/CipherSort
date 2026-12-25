@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 #include "tools/browsers.h"
 
 #include <QDir>

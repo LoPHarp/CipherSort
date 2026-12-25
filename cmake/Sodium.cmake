@@ -1,3 +1,4 @@
+# LoPHarp · CipherSort
 # libsodium from the system if it is there, otherwise built from source.
 option(CIPHERSORT_BUNDLED_SODIUM "Build libsodium from source even if the system has it" OFF)
 if(NOT CIPHERSORT_BUNDLED_SODIUM)

@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 import QtQuick
 
 // The state of a document in one word and one colour

@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 import QtQuick
 
 // Short answers of the program, they leave by themselves

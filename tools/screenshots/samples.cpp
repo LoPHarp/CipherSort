@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 #include "samples.h"
 
 #include <QDir>

@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Dialogs
@@ -7,7 +8,7 @@ ApplicationWindow {
     id: window
     property string tool: "sort"
     property bool sure: false // unsaved work was asked about
-    readonly property bool narrow: width < 1180
+    readonly property bool narrow: width / Theme.zoom < 1180
 
     width: 1440
     height: 880
@@ -17,6 +18,9 @@ ApplicationWindow {
     flags: Qt.Window | Qt.FramelessWindowHint
     title: app.doc ? Tr.titleOf(app.doc) + " \u2013 CipherSort" : "CipherSort"
     color: Theme.bg
+
+    // as large as asked, while the layout still fits into the window
+    Binding { target: Theme; property: "zoom"; value: Math.max(0.8, Math.min(app.zoom, window.width / 900, window.height / 560)) }
 
     // hidden tools do no work
     Binding { target: app.sorting; property: "active"; value: window.tool === "sort" }
@@ -133,8 +137,9 @@ ApplicationWindow {
     Shortcut { sequence: "Ctrl+Q"; onActivated: window.close() }
     Shortcut { sequence: "Ctrl+Tab"; onActivated: app.currentIndex = (app.currentIndex + 1) % app.documents.length }
     Shortcut { sequence: "Ctrl+Shift+Tab"; onActivated: app.currentIndex = (app.currentIndex + app.documents.length - 1) % app.documents.length }
-    Shortcut { sequences: ["Ctrl++", "Ctrl+="]; onActivated: app.fontSize += 1 }
-    Shortcut { sequence: "Ctrl+-"; onActivated: app.fontSize -= 1 }
+    Shortcut { sequences: ["Ctrl++", "Ctrl+="]; onActivated: app.zoom = Theme.zoom + 0.1 }
+    Shortcut { sequence: "Ctrl+-"; onActivated: app.zoom = Theme.zoom - 0.1 }
+    Shortcut { sequence: "Ctrl+0"; onActivated: app.zoom = 1.2 }
     Shortcut { sequences: [StandardKey.Undo]; enabled: app.doc !== null; onActivated: app.doc.undo() }
     Shortcut { sequences: [StandardKey.Redo, "Ctrl+Y"]; enabled: app.doc !== null; onActivated: app.doc.redo() }
     Shortcut {
@@ -156,75 +161,97 @@ ApplicationWindow {
         }
     }
 
-    ColumnLayout {
-        anchors.fill: parent
-        spacing: 0
-        TitleBar {
-            Layout.fillWidth: true
-            appWindow: window
-            onCloseWanted: i => window.closeTab(i)
-            onOpenWanted: openDialog.open()
-        }
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
+    Item {
+        id: stage
+        width: window.width / Theme.zoom
+        height: window.height / Theme.zoom
+        scale: Theme.zoom
+        transformOrigin: Item.TopLeft
+        ColumnLayout {
+            anchors.fill: parent
             spacing: 0
-            Rectangle {
-                visible: app.showFiles && !(window.narrow && window.tool !== "")
-                Layout.fillHeight: true
-                Layout.preferredWidth: 250
-                color: Theme.panel
-                FilesPanel { anchors.fill: parent }
-                Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Theme.border }
+            TitleBar {
+                Layout.fillWidth: true
+                appWindow: window
+                onCloseWanted: i => window.closeTab(i)
+                onOpenWanted: openDialog.open()
             }
-            EditorView {
-                id: editor
+            RowLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                onOpenWanted: openDialog.open()
-                onSaveWanted: window.save()
-                onToolWanted: name => window.tool = name
-            }
-            Rectangle {
-                visible: window.tool !== ""
-                Layout.fillHeight: true
-                Layout.preferredWidth: 380
-                color: Theme.panel
-                Rectangle { width: 1; height: parent.height; color: Theme.border }
-                SortPanel { anchors.fill: parent; visible: window.tool === "sort" }
-                ProtectPanel {
-                    anchors.fill: parent
-                    visible: window.tool === "protect"
-                    onOpenCopyWanted: copyDialog.open()
-                    onPathWanted: go => {
-                        lockDialog.go = go;
-                        lockDialog.open();
+                spacing: 0
+                Rectangle {
+                    visible: app.showFiles && !(window.narrow && window.tool !== "")
+                    Layout.fillHeight: true
+                    Layout.preferredWidth: 250
+                    color: Theme.panel
+                    FilesPanel { anchors.fill: parent }
+                    Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Theme.border }
+                }
+                EditorView {
+                    id: editor
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    onOpenWanted: openDialog.open()
+                    onSaveWanted: window.save()
+                    onToolWanted: name => window.tool = name
+                }
+                Rectangle {
+                    visible: window.tool !== ""
+                    Layout.fillHeight: true
+                    Layout.preferredWidth: 380
+                    color: Theme.panel
+                    Rectangle { width: 1; height: parent.height; color: Theme.border }
+                    SortPanel { anchors.fill: parent; visible: window.tool === "sort" }
+                    ProtectPanel {
+                        anchors.fill: parent
+                        visible: window.tool === "protect"
+                        onOpenCopyWanted: copyDialog.open()
+                        onDecryptWanted: go => ask.ask(Tr.t("decryptTitle"), Tr.t("decryptText"), [
+                            { text: Tr.t("decrypt"), accent: Theme.danger, run: go },
+                            { text: Tr.t("cancel"), accent: Theme.cyan, filled: true }
+                        ])
+                        onPathWanted: go => {
+                            lockDialog.go = go;
+                            lockDialog.open();
+                        }
+                        onOverwriteWanted: (target, go) => ask.ask(Tr.t("existsTitle"), Tr.t("existsText", target.split("/").pop()), [
+                            { text: Tr.t("replaceFile"), accent: Theme.danger, run: go },
+                            { text: Tr.t("cancel"), accent: Theme.cyan, filled: true }
+                        ])
                     }
-                    onOverwriteWanted: (target, go) => ask.ask(Tr.t("existsTitle"), Tr.t("existsText", target.split("/").pop()), [
-                        { text: Tr.t("replaceFile"), accent: Theme.danger, run: go },
-                        { text: Tr.t("cancel"), accent: Theme.cyan, filled: true }
-                    ])
+                    LinksPanel {
+                        anchors.fill: parent
+                        visible: window.tool === "links"
+                        onManyWanted: (n, go) => ask.ask(Tr.t("manyTitle", n), Tr.t("manyText"), [
+                            { text: Tr.t("openAll"), accent: Theme.blue, filled: true, run: go },
+                            { text: Tr.t("cancel") }
+                        ], Theme.blue)
+                    }
+                    EditPanel { anchors.fill: parent; visible: window.tool === "edit" }
+                    BatchPanel { anchors.fill: parent; visible: window.tool === "batch" }
+                    HistoryPanel { anchors.fill: parent; visible: window.tool === "history" }
+                    SettingsPanel { anchors.fill: parent; visible: window.tool === "settings" }
                 }
-                LinksPanel {
-                    anchors.fill: parent
-                    visible: window.tool === "links"
-                    onManyWanted: (n, go) => ask.ask(Tr.t("manyTitle", n), Tr.t("manyText"), [
-                        { text: Tr.t("openAll"), accent: Theme.blue, filled: true, run: go },
-                        { text: Tr.t("cancel") }
-                    ], Theme.blue)
+                ToolRail {
+                    Layout.fillHeight: true
+                    current: window.tool
+                    onPicked: name => window.pick(name)
                 }
-                EditPanel { anchors.fill: parent; visible: window.tool === "edit" }
-                BatchPanel { anchors.fill: parent; visible: window.tool === "batch" }
-                HistoryPanel { anchors.fill: parent; visible: window.tool === "history" }
-                SettingsPanel { anchors.fill: parent; visible: window.tool === "settings" }
             }
-            ToolRail {
-                Layout.fillHeight: true
-                current: window.tool
-                onPicked: name => window.pick(name)
-            }
+            StatusBar { Layout.fillWidth: true }
         }
-        StatusBar { Layout.fillWidth: true }
+    }
+    // Ctrl and the wheel change the size; a plain wheel goes on to the lists
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.NoButton
+        onWheel: w => {
+            if (w.modifiers & Qt.ControlModifier && w.angleDelta.y !== 0)
+                app.zoom = Theme.zoom + (w.angleDelta.y > 0 ? 0.05 : -0.05);
+            else
+                w.accepted = false;
+        }
     }
 
     DropArea {

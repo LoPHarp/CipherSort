@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
@@ -10,6 +11,14 @@ Item {
     property color accent: Theme.cyan
     default property alias content: inner.data
     property alias footer: foot.data
+
+    transform: Translate { id: slide }
+    onVisibleChanged: if (visible && app.animations) appear.restart()
+    ParallelAnimation {
+        id: appear
+        NumberAnimation { target: root; property: "opacity"; from: 0; to: 1; duration: 220 }
+        NumberAnimation { target: slide; property: "x"; from: 24; to: 0; duration: 220; easing.type: Easing.OutCubic }
+    }
 
     NeonText {
         id: head

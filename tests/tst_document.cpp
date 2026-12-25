@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 #include "model/document.h"
 #include "crypto/files.h"
 #include "tools/batch.h"

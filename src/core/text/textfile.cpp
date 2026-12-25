@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 #include "text/textfile.h"
 
 #include <QStringDecoder>

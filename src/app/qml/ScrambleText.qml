@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 import QtQuick
 
 // Text that settles out of noise whenever it changes

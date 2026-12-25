@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 #include "translator.h"
 
 #include <QFile>

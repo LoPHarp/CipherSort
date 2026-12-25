@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 import QtQuick
 
 // Encryption made visible: a wave runs down the screen and every line turns

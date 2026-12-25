@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 #pragma once
 #include <QString>
 #include <optional>

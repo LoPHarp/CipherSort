@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 #pragma once
 
 // 2048 short English words (the public BIP-39 list): 11 bits each.

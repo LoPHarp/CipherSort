@@ -1,6 +1,8 @@
+// LoPHarp · CipherSort
 #include "appcontroller.h"
 #include "crypto/container.h"
 
+#include <cmath>
 #include <QBuffer>
 #include <QClipboard>
 #include <QCoreApplication>
@@ -21,6 +23,7 @@ AppController::AppController(Translator *translator, QObject *parent)
     m_animations = s.value("animations", true).toBool();
     m_autoLock = s.value("autoLock", 5).toInt();
     m_fontSize = s.value("fontSize", 14).toInt();
+    m_zoom = std::clamp(s.value("zoom", 1.2).toDouble(), 0.8, 2.0);
     m_level = s.value("level", 1).toInt();
     m_showFiles = s.value("showFiles", true).toBool();
     m_recent = s.value("recent").toStringList();
@@ -86,6 +89,10 @@ Document *AppController::add()
     connect(d, &Document::locked, this, [this, d] {
         remember(d->path());
         say("good", "toastLocked");
+    });
+    connect(d, &Document::decrypted, this, [this, d] {
+        remember(d->path());
+        say("good", "toastDecrypted");
     });
     connect(d, &Document::originalRemoved, this, [this] { say("info", "toastOriginalRemoved"); });
     connect(d, &Document::originalKept, this, [this](const QString &path) { say("info", "toastOriginalKept", QFileInfo(path).fileName()); });
@@ -403,6 +410,16 @@ void AppController::setAutoLock(int minutes)
         return;
     m_autoLock = std::clamp(minutes, 0, 240);
     QSettings().setValue("autoLock", m_autoLock);
+    emit settingsChanged();
+}
+
+void AppController::setZoom(qreal zoom)
+{
+    zoom = std::clamp(std::round(zoom * 20) / 20, 0.8, 2.0); // steps of 5%
+    if (qFuzzyCompare(zoom, m_zoom))
+        return;
+    m_zoom = zoom;
+    QSettings().setValue("zoom", zoom);
     emit settingsChanged();
 }
 

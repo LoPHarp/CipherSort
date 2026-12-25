@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 #pragma once
 #include <QtQml/qqmlregistration.h>
 #include "crypto/container.h"
@@ -64,6 +65,8 @@ public:
     Q_INVOKABLE void unlock(const QString &password, const QString &keyFile);
     Q_INVOKABLE void openOldFormat(const QString &password);
     Q_INVOKABLE void lock();
+    Q_INVOKABLE void unprotect(); // the file itself becomes open text again
+    Q_INVOKABLE QString unprotectedPath() const;
     Q_INVOKABLE void saveOpenCopy(const QString &path); // decrypted, the user asked for it
     Q_INVOKABLE void hideSelected(const QString &password);
     Q_INVOKABLE void revealHidden(const QString &password);
@@ -127,6 +130,7 @@ signals:
     void unlocked();
     void originalKept(const QString &path);
     void originalRemoved();
+    void decrypted();
     void oldFormatOpened(int leakedCharacters);
     void editPlaced(int line, int cursor); // where the caret goes after split or join
     void cipherReady(const QByteArray &before, const QByteArray &after);

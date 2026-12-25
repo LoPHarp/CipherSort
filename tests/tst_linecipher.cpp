@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 #include "crypto/linecipher.h"
 
 #include <QSet>

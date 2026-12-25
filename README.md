@@ -31,6 +31,8 @@ Puts lists in order and locks files with a password. A desktop app in C++17 and 
 
 ![Links](docs/images/links.webp)
 
+**Your size and your file:** Ctrl with plus, minus or the wheel sizes the whole interface. A file can be encrypted in place, and the encryption taken off again.
+
 **And the rest:** tabs, history of steps, search and replace with regular expressions, line edits (trim, case, numbering, joining), encodings UTF-8, UTF-16 and Windows-1251, Russian, Ukrainian, English and Greek interface, a full set of keyboard shortcuts.
 
 ## How files are protected

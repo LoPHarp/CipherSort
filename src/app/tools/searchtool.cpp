@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 #include "tools/searchtool.h"
 #include "model/document.h"
 

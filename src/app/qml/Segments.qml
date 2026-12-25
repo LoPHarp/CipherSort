@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 import QtQuick
 
 // One of a few options, all of them in sight

@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 #include "crypto/passwords.h"
 
 #include <QSet>

@@ -1,9 +1,12 @@
+// LoPHarp · CipherSort
 import QtQuick
 import QtQuick.Controls.Basic
 
 ToolTip {
     id: tip
     delay: 450
+    scale: Theme.zoom
+    transformOrigin: Popup.Bottom
     padding: 8
     leftPadding: 10
     rightPadding: 10

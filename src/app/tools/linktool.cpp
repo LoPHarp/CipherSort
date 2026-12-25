@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 #include "tools/linktool.h"
 #include "model/document.h"
 #include "text/links.h"

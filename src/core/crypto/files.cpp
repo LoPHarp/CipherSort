@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 #include "crypto/files.h"
 
 #include <QDateTime>

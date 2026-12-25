@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 #include "text/links.h"
 
 #include <QRegularExpression>

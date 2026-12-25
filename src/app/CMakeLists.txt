@@ -1,3 +1,4 @@
+# LoPHarp · CipherSort
 qt_add_library(ciphersort_ui STATIC)
 file(GLOB QML_FILES RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS qml/*.qml)
 foreach(file IN LISTS QML_FILES)

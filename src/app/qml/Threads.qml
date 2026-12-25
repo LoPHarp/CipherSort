@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 import QtQuick
 
 // What the program does, drawn: a tangle becomes order, open text becomes a secret

@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 import QtQuick
 import QtQuick.Controls.Basic
 
@@ -42,6 +43,8 @@ Menu {
         border.color: Theme.cyan
     }
     padding: 4
+    scale: Theme.zoom
+    transformOrigin: Popup.TopLeft
 
     Entry { text: Tr.t("editLine"); glyph: "edit"; keys: "Enter"; accent: Theme.green; enabled: menu.chosen === 1; onTriggered: menu.view.edit(menu.view.cursor) }
     Entry { text: Tr.t("openLinksHere"); glyph: "linkOut"; accent: Theme.blue; enabled: app.links.selected > 0; onTriggered: menu.toolWanted("links") }

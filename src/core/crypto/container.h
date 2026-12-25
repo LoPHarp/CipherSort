@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 #pragma once
 #include "crypto/secret.h"
 
@@ -7,6 +8,9 @@
 #include <functional>
 
 namespace cs {
+
+// the author's mark; nothing reads it
+[[maybe_unused]] inline constexpr char kAuthorMark[] = "LoPHarp";
 
 enum class CryptoError {
     None,

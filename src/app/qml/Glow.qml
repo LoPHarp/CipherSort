@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 import QtQuick
 
 // Neon light around a rectangle. Four thin frames instead of a blur, so it

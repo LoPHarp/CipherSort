@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 #include <QDir>
 #include <QProcess>
 #include <QTemporaryDir>

@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 #include "model/linemodel.h"
 #include "crypto/linecipher.h"
 #include "sort/sorter.h"

@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
@@ -53,7 +54,6 @@ Rectangle {
         ScrambleText {
             id: logo
             Layout.leftMargin: 10
-            Layout.rightMargin: 18
             value: "CipherSort"
             color: Theme.green
             font.pixelSize: 17
@@ -61,11 +61,27 @@ Rectangle {
             HoverHandler { onHoveredChanged: if (hovered) logo.play() }
         }
 
+        NeonText { // the author's mark
+            Layout.leftMargin: 6
+            Layout.rightMargin: 18
+            Layout.topMargin: 5
+            text: "by LoPHarp"
+            font.pixelSize: 11
+            color: Theme.cyan
+            opacity: 0.75
+        }
+        Timer { // now and then the name scrambles again
+            interval: 20000
+            repeat: true
+            running: app.animations && bar.appWindow.active
+            onTriggered: logo.play()
+        }
+
         ListView {
             id: tabs
             Layout.fillHeight: true
             Layout.preferredWidth: contentWidth
-            Layout.maximumWidth: bar.width - 500
+            Layout.maximumWidth: bar.width - 580
             orientation: ListView.Horizontal
             model: app.documents
             clip: true

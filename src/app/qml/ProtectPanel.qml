@@ -1,9 +1,11 @@
+// LoPHarp · CipherSort
 import QtQuick
 import QtQuick.Layouts
 
 ToolPanel {
     id: root
     signal openCopyWanted()
+    signal decryptWanted(var go)
     signal overwriteWanted(string target, var go)
     signal pathWanted(var go) // a new list has no name yet
 
@@ -18,7 +20,10 @@ ToolPanel {
     accent: locked || unlocked ? Theme.purple : Theme.green
     about: !doc ? Tr.t("protectNothing") : locked ? Tr.t("protectLocked") : unlocked ? Tr.t("protectUnlocked") : Tr.t("protectPlain")
 
+    property bool keepOriginal: false
+
     onDocChanged: {
+        keepOriginal = false;
         form.clear();
         changing = false;
     }
@@ -30,7 +35,7 @@ ToolPanel {
 
     function go() {
         const run = target => {
-            doc.protect(form.password, form.keyFile, form.level, target, removeOriginal.on && plain);
+            doc.protect(form.password, form.keyFile, form.level, target, !keepOriginal && plain);
             form.clear();
         };
         if (doc.path === "") {
@@ -133,6 +138,18 @@ ToolPanel {
                 onClicked: root.openCopyWanted()
             }
         }
+        NeonButton {
+            Layout.fillWidth: true
+            accent: Theme.danger
+            glyph: "unlock"
+            text: Tr.t("decrypt")
+            enabled: root.doc !== null && !root.doc.busy
+            onClicked: {
+                const d = root.doc, run = () => d.unprotect();
+                const target = d.unprotectedPath();
+                root.decryptWanted(target !== d.path && app.exists(target) ? () => root.overwriteWanted(target, run) : run);
+            }
+        }
     }
 
     // -- a locked one
@@ -165,14 +182,18 @@ ToolPanel {
             Layout.fillWidth: true
             onAccepted: root.go()
         }
-        Toggle {
-            id: removeOriginal
+        Segments {
             visible: root.plain && root.doc.path !== ""
             Layout.fillWidth: true
-            accent: Theme.danger
-            text: Tr.t("removeOriginal")
-            note: on ? Tr.t("removeOriginalNote") : ""
-            onFlipped: v => on = v
+            accent: Theme.purple
+            options: [Tr.t("encryptThis"), Tr.t("encryptCopy")]
+            current: root.keepOriginal ? 1 : 0
+            onPicked: i => root.keepOriginal = i === 1
+        }
+        Hint {
+            visible: root.plain && root.doc.path !== ""
+            Layout.fillWidth: true
+            text: root.keepOriginal ? Tr.t("encryptCopyNote") : Tr.t("removeOriginalNote")
         }
         NeonButton {
             Layout.fillWidth: true

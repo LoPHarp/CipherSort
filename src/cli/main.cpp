@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 // CipherSort for the terminal and scripts: encrypt, decrypt, info, sort
 #include "crypto/files.h"
 #include "sort/sorter.h"

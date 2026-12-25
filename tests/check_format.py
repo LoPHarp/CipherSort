@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# LoPHarp · CipherSort
 """Reads a .csort file using only docs/FORMAT.md and PyNaCl (pip install pynacl).
 
 Usage: check_format.py FILE PASSWORD [KEYFILE]

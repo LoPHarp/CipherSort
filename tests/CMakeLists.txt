@@ -1,3 +1,4 @@
+# LoPHarp · CipherSort
 find_package(Qt6 6.8 REQUIRED COMPONENTS Test)
 
 function(ciphersort_test name)

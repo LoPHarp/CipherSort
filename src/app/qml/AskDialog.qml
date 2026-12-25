@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
@@ -22,6 +23,7 @@ Popup {
     anchors.centerIn: parent
     width: 520
     padding: 28
+    scale: Theme.zoom
     modal: true
     focus: true
     closePolicy: Popup.CloseOnEscape

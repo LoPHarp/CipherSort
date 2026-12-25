@@ -1,3 +1,4 @@
+// LoPHarp · CipherSort
 // The real window, driven with a mouse and a keyboard
 #include "../tools/screenshots/stage.h"
 #include "appcontroller.h"
@@ -246,7 +247,7 @@ private slots:
         QCOMPARE(doc()->state(), Document::Locked);
         QCOMPARE(doc()->path(), path + ".csort");
         QVERIFY(!read(path + ".csort").contains("secret"));
-        QVERIFY(QFile::exists(path)); // nobody asked to delete it
+        QVERIFY(!QFile::exists(path)); // the file itself was encrypted
         s.wait(2500);
 
         s.type("wrong"); // the field is ready for typing
@@ -274,6 +275,33 @@ private slots:
         s.key(Qt::Key_Return);
         ready();
         QCOMPARE(doc()->lines().first(), QString("first secret changed"));
+
+        // and back: the file itself is open text again
+        s.wait(2500);
+        s.click(says("decrypt"));
+        s.wait(300);
+        QVERIFY(s.words(says("decryptTitle")));
+        s.click(s.find([&](QQuickItem *i) { return i->property("text").toString() == says("decrypt") && i->property("glyph").toString().isEmpty() && i->property("filled").isValid(); }));
+        s.wait(300);
+        QCOMPARE(doc()->state(), Document::Plain);
+        QCOMPARE(doc()->path(), path);
+        QVERIFY(!QFile::exists(path + ".csort"));
+        QVERIFY(read(path).startsWith("first secret changed"));
+    }
+
+    // Ctrl with plus and minus, never beyond what the window holds
+    void zoom()
+    {
+        Stage &s = *m_stage;
+        m_app->setZoom(1.2);
+        s.key(Qt::Key_Plus, Qt::ControlModifier);
+        QCOMPARE(m_app->zoom(), 1.3);
+        s.key(Qt::Key_Minus, Qt::ControlModifier);
+        QCOMPARE(m_app->zoom(), 1.2);
+        m_app->setZoom(5);
+        QCOMPARE(m_app->zoom(), 2.0);
+        s.key(Qt::Key_0, Qt::ControlModifier);
+        QCOMPARE(m_app->zoom(), 1.2);
     }
 
     void findAndReplace()

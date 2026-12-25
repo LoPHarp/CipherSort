@@ -18,6 +18,12 @@ find_package(Qt6 6.8 REQUIRED COMPONENTS Core Concurrent)
 if(CIPHERSORT_BUILD_APP)
     find_package(Qt6 6.8 REQUIRED COMPONENTS Quick QuickControls2 Qml ShaderTools)
 endif()
+if(APPLE AND TARGET WrapOpenGL::WrapOpenGL)
+    # Qt 6.8 asks for AGL, a framework it does not use and the macOS 26 SDK no longer has
+    get_target_property(frameworks WrapOpenGL::WrapOpenGL INTERFACE_LINK_LIBRARIES)
+    list(FILTER frameworks EXCLUDE REGEX "AGL")
+    set_target_properties(WrapOpenGL::WrapOpenGL PROPERTIES INTERFACE_LINK_LIBRARIES "${frameworks}")
+endif()
 qt_standard_project_setup(REQUIRES 6.8)
 include(cmake/Sodium.cmake)
 

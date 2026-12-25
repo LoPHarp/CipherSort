@@ -3,6 +3,7 @@ name: build
 
 on:
   push:
+    paths-ignore: ["README*.md", "media/**"]
   pull_request:
   workflow_dispatch:
 
@@ -98,10 +99,11 @@ jobs:
           path: dist
           retention-days: 30
 
-  # a version that is not on the Releases page yet gets there from main
+  # A version that is not on the Releases page yet gets there from main.
+  # macOS machines are sometimes not handed out: its file then comes with a later run.
   release:
     needs: build
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -114,13 +116,18 @@ jobs:
         with:
           path: got
 
-      - name: Publish the version, if it is new
+      - name: Publish the version, or add what it still lacks
         run: |
           version=$(sed -n 's/^project(CipherSort VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
-          if gh release view "v$version" > /dev/null 2>&1; then echo "v$version is out already"; exit 0; fi
           mkdir out
           cp got/CipherSort-linux/*.tar.gz "out/CipherSort-$version-linux-x64.tar.gz"
-          cp got/CipherSort-macos/*.tar.gz "out/CipherSort-$version-macos-arm64.tar.gz"
           cp -r got/CipherSort-windows CipherSort
           zip -qr "out/CipherSort-$version-windows-x64.zip" CipherSort
-          gh release create "v$version" out/* --target "$GITHUB_SHA" --title "CipherSort $version" --notes-file "docs/releases/v$version.md" --latest
+          if ls got/CipherSort-macos/*.tar.gz > /dev/null 2>&1; then cp got/CipherSort-macos/*.tar.gz "out/CipherSort-$version-macos-arm64.tar.gz"; fi
+          if ! have=$(gh release view "v$version" --json assets --jq '.assets[].name' 2> /dev/null); then
+            gh release create "v$version" out/* --target "$GITHUB_SHA" --title "CipherSort $version" --notes-file "docs/releases/v$version.md" --latest
+            exit 0
+          fi
+          for file in out/*; do
+            grep -qxF "$(basename "$file")" <<< "$have" || gh release upload "v$version" "$file"
+          done

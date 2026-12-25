@@ -157,7 +157,7 @@ int main(int argc, char *argv[])
     s.click(tr("presetSites"));
     s.wait(1200);
     s.shot("2-preview");
-    s.click(tr("sortApply"));
+    s.click(s.button(tr("sortApply")));
     s.wait(420);
     s.shot("3-flight");
     s.wait(1500);

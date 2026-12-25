@@ -164,7 +164,7 @@ int film(Stage &s, AppController &app, const Translator &t, const QString &langu
     s.wait(500);
 
     camera.say(say[3], Cyan);
-    s.click(t.t("sortApply"));
+    s.click(s.button(t.t("sortApply")));
     s.wait(3400);
 
     camera.say(say[4], Cyan);
@@ -234,8 +234,10 @@ int film(Stage &s, AppController &app, const Translator &t, const QString &langu
     camera.say(say[11], Green);
     s.click(t.t("toolSettings"));
     s.wait(600);
-    for (const char *other : {"English", "Ελληνικά", "Українська", "Русский"}) {
-        s.click(QString::fromUtf8(other));
+    // round the four of them, back to the one it began with
+    const QStringList codes = {"ru", "uk", "en", "el"}, languages = {"Русский", "Українська", "English", "Ελληνικά"};
+    for (int i = 1; i <= languages.size(); ++i) {
+        s.click(languages[(codes.indexOf(language) + i) % languages.size()]);
         s.wait(850);
     }
     // and everything goes back under the lock

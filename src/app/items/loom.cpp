@@ -188,7 +188,7 @@ QSGNode *Loom::updatePaintNode(QSGNode *old, UpdatePaintNodeData *)
             float boost = 0;
             if (m_pulse >= 0) {
                 // every wire is a little late or early, or it would look like a wall
-                const auto part = [](float x) { return x - std::floor(x); };
+                const auto part = [](float number) { return number - std::floor(number); };
                 const float shift = part(float(s) * 0.618f);
                 float gap = std::fabs(t - part(float(m_pulse) + shift));
                 gap = std::min(gap, 1 - gap);

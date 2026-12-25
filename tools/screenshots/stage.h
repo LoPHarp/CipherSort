@@ -78,6 +78,11 @@ public:
     {
         return find([&](QQuickItem *i) { return QByteArray(i->metaObject()->className()).startsWith(type); });
     }
+    // a title may say the same as the button under it
+    QQuickItem *button(const QString &text) const
+    {
+        return find([&](QQuickItem *i) { return QByteArray(i->metaObject()->className()).startsWith("NeonButton") && i->property("text").toString() == text; });
+    }
     QPointF centre(QQuickItem *i) const { return i ? i->mapToScene({i->width() / 2, i->height() / 2}) : mouse; }
 
     void frame()

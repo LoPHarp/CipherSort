@@ -1,9 +1,10 @@
-find_package(Qt6 6.5 REQUIRED COMPONENTS Test)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Test)
 
 function(ciphersort_test name)
     qt_add_executable(${name} ${name}.cpp)
     target_link_libraries(${name} PRIVATE ciphersort_core Qt6::Test ${ARGN})
-    add_test(NAME ${name} COMMAND ${name})
+    # a Windows program may have no console, so the words go into a file as well
+    add_test(NAME ${name} COMMAND ${name} -o ${name}.log,txt -o -,txt)
 endfunction()
 
 ciphersort_test(tst_container)

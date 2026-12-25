@@ -58,7 +58,7 @@ They open, and saving moves them to the new format. The old protection was weak:
 
 ## Build
 
-You need CMake 3.21, a C++17 compiler and Qt 6.5 or newer (Core, Concurrent, Quick, Quick Controls, Shader Tools). libsodium is taken from the system, or built from source if there is none.
+You need CMake 3.21, a C++17 compiler and Qt 6.8 or newer (Core, Concurrent, Quick, Quick Controls, Shader Tools). libsodium is taken from the system, or built from source if there is none.
 
 ```bash
 git clone https://github.com/LoPHarp/CipherSort.git

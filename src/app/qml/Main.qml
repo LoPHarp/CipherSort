@@ -24,7 +24,7 @@ ApplicationWindow {
     Binding { target: app.links; property: "active"; value: window.tool === "links" }
 
     // a button that turns itself off drops the keyboard; the list picks it up
-    onActiveFocusItemChanged: if (active && (activeFocusItem === null || activeFocusItem.parent === null)) Qt.callLater(editor.takeFocus)
+    onActiveFocusItemChanged: if (active && (activeFocusItem === null || activeFocusItem === contentItem || activeFocusItem.parent === null)) Qt.callLater(editor.takeFocus)
 
     function pick(name) { tool = tool === name ? "" : name; }
     function save() {

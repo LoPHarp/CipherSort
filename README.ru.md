@@ -58,7 +58,7 @@
 
 ## Сборка
 
-Нужны CMake 3.21, компилятор C++17 и Qt 6.5 или новее (Core, Concurrent, Quick, Quick Controls, Shader Tools). libsodium берётся из системы, а если её нет, собирается из исходников.
+Нужны CMake 3.21, компилятор C++17 и Qt 6.8 или новее (Core, Concurrent, Quick, Quick Controls, Shader Tools). libsodium берётся из системы, а если её нет, собирается из исходников.
 
 ```bash
 git clone https://github.com/LoPHarp/CipherSort.git

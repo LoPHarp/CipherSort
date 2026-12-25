@@ -57,6 +57,11 @@ jobs:
       - name: Test
         run: ctest --test-dir build --output-on-failure
 
+      - name: What the failed tests said
+        if: failure()
+        shell: bash
+        run: grep -h -A4 "^FAIL\|^QFATAL\|^Totals" build/tests/*.log || true
+
       - name: Collect the program with Qt inside
         run: cmake --install build --prefix dist
 
